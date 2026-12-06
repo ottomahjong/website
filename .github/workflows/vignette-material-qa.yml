@@ -80,6 +80,14 @@ jobs:
               });
               checks.push({p,...c});
             }
+            result.motion=[];
+            for(const p of [680,700,720,730,740,750,760,770,780,800,820,800,780,760,750,740,730,720,700,680]){
+              await seek(p);
+              const state=JSON.parse(await page.locator('#stage').getAttribute('data-motion'));
+              result.motion.push({requested:p,...state});
+              if([700,730,760,800].includes(p)&&result.motion.length<=11)await page.screenshot({path:'qa/'+name+'-motion-'+p+'.png',timeout:60000});
+            }
+            result.motionPassed=result.motion.every((v,i,a)=>v.decor.every(n=>n===0)&&(!i||(Math.abs(v.scale-a[i-1].scale)<.065&&Math.abs(v.y-a[i-1].y)<2.5)));
             await seek(500);
             await page.locator('#tools').click();
             result.toolsExpanded=await page.locator('#tools').getAttribute('aria-expanded');
@@ -89,7 +97,7 @@ jobs:
             await page.locator('#reset').click();
             await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.renderedProgress)<5,null,{timeout:60000});
             result.reset=await page.locator('#progress').inputValue();
-            result.passed=checks.length===5&&checks.every(c=>!c.overflow&&c.labelsFit&&!c.decor?.split(',').some(i=>i==='0'||i==='2'))&&checks.find(c=>c.p===500)?.labels===6&&result.toolsExpanded==='true'&&result.reset==='0'&&!errors.length;
+            result.passed=result.motionPassed&&checks.length===5&&checks.every(c=>!c.overflow&&c.labelsFit&&!c.decor?.split(',').some(i=>i==='0'||i==='2'))&&checks.find(c=>c.p===500)?.labels===6&&result.toolsExpanded==='true'&&result.reset==='0'&&!errors.length;
           }catch(e){result.error=String(e);result.passed=false}
           finally{await browser.close();await fs.writeFile('qa/results.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2))}
           if(!result.passed)process.exitCode=1;
