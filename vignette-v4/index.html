@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vignette | Otto Mahjong — Hero + The Set study</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vignette | Otto Mahjong — Hero + The Set | Deboss study</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c101a;color:#f5eddf;font-family:Jost,Arial,sans-serif}button,select,input{font:inherit;color:inherit}button,select{border:1px solid #b18d7559;background:#141923;padding:9px 13px;border-radius:0;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #d5a896;outline-offset:3px}#story{height:380svh}#stage{height:100svh;position:sticky;top:0;overflow:hidden;background:radial-gradient(ellipse at 60% 35%,#373033 0,#181b28 41%,#090d16 85%)}#stage:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(120deg,#c6a27c07 0px,#c6a27c07 1px,transparent 1px,transparent 4px);pointer-events:none}#view{position:absolute;inset:0;touch-action:pan-y;cursor:grab}#view:active{cursor:grabbing}#view canvas{width:100%;height:100%;display:block;touch-action:pan-y}header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:28px 5%;z-index:3;pointer-events:none}#logo{width:146px;height:50px;object-fit:contain;object-position:left center}header span{font-size:11px;letter-spacing:.16em;color:#d5a896}.copy{position:absolute;left:5%;top:26%;width:30%;pointer-events:none;z-index:2}.kicker{font-size:11px;letter-spacing:.16em;color:#d5a896;margin:0 0 16px}h1{font:400 clamp(46px,7vw,104px)/.95 Jost,sans-serif;letter-spacing:-.045em;margin:0 0 14px}#sub{font:italic 400 clamp(24px,3.1vw,42px)/1.12 'Cormorant Garamond',Georgia,serif;color:#e9d8c4;margin:0}#desc{font:400 16px/1.5 'Cormorant Garamond',Georgia,serif;max-width:240px;color:#c8b9ab;margin:24px 0 0}.rule{width:42px;height:1px;background:#af6b4f;margin-top:24px}#labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}#labels path{fill:none;stroke:#c5ac95;stroke-width:.8}#labels circle{fill:#d5a896}#labels text{font-family:Jost,Arial,sans-serif;font-size:12px;fill:#f5eddf}#labels .detail{font-size:10px;fill:#cfb7a3}footer{position:absolute;bottom:0;left:5%;right:5%;z-index:3;padding-bottom:20px}.spec{display:flex;gap:15px;flex-wrap:wrap;border-bottom:1px solid #b694743d;padding-bottom:12px;font-size:12px;color:#d7c8b7}.spec span b{font-weight:500;color:#f5eddf}.controls{display:flex;align-items:center;gap:12px;padding-top:12px;flex-wrap:wrap;font-size:12px}.controls input{accent-color:#af6b4f;flex:1;min-width:60px}.controls label{color:#d5a896}.controls select{max-width:140px}#status{position:absolute;top:90px;right:5%;font-size:12px;color:#d5a896;z-index:4;max-width:220px;text-align:right}#fallback{position:absolute;inset:20% 20% 25%;display:grid;place-items:center;pointer-events:none;opacity:0}#fallback img{max-height:100%;max-width:65%;background:#f5eddf;border-radius:8%;padding:20px;box-shadow:6px 6px 0 #1a2137,12px 12px 0 #af6b4f,0 0 70px #c28c5d40}#end{padding:70px 6%;background:#f5eddf;color:#1a2137}#end h2{font-size:42px;font-weight:400;margin:0 0 15px}#end p{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;margin:0;max-width:650px}@media(max-width:700px){header{padding:18px 5%}#logo{width:104px;height:38px}.copy{top:12%;width:90%}h1{font-size:48px}#sub{font-size:25px}#desc,.rule{display:none}footer{padding-bottom:12px}.spec{gap:6px 13px;font-size:10px}.controls{gap:7px;font-size:11px}.controls select{max-width:104px}button,select{padding:8px}#status{top:65px;font-size:10px}#labels text{font-size:10px}#labels .detail{font-size:9px}}@media(prefers-reduced-motion:reduce){#story{height:240svh}}
@@ -94,6 +94,31 @@ for(let j=0;j<zs.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N,c
 const sideCount=idx.length;const caps=[];for(const [z,reverse] of [[lo,true],[hi,false]]){const start=pos.length/3;pos.push(0,0,z);uv.push(.5,.5);for(const v of perimeter(z)){pos.push(...v);uv.push(v[0]/W+.5,v[1]/H+.5)}const startIdx=idx.length;for(let i=0;i<N;i++){const a=start+1+i,b=start+1+(i+1)%N;idx.push(start,reverse?b:a,reverse?a:b)}caps.push([startIdx,idx.length-startIdx])}
 const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);const normals=[];for(const z of zs){const vertical=Math.min(1,Math.max(0,(Math.abs(z)-(T/2-B))/B)),horizontal=Math.sqrt(1-vertical*vertical);for(let c=0;c<4;c++)for(let j=0;j<12;j++){const a=c*Math.PI/2+j*Math.PI/22;normals.push(Math.cos(a)*horizontal,Math.sin(a)*horizontal,Math.sign(z)*vertical)}}for(const sign of [-1,1])for(let j=0;j<=N;j++)normals.push(0,0,sign);g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));g.addGroup(0,sideCount,0);g.addGroup(...caps[0],1);g.addGroup(...caps[1],2);return g}
 const geos=[geo(L/2,T/2),geo(-L/2,L/2),geo(-T/2,-L/2)];
+// Replace the outer flat caps, leaving the approved exterior and material seams untouched.
+function omitCap(g,index){const shell=g.clone();shell.clearGroups();for(const group of g.groups)if(group.materialIndex!==index)shell.addGroup(group.start,group.count,group.materialIndex);return shell}
+const shells=[omitCap(geos[0],2),geos[1],omitCap(geos[2],1)];
+// Each outer surface is a real height-field mesh with a flat perimeter ring.
+// The front paint is mapped onto the recessed floor; the rear is unpigmented acrylic.
+function recessedCap(mask,w,h,sign,depth,step,channel,offset=0,range=255){
+ const a=W/2-B,b=H/2-B,ax=a-.065,by=b-.065,z=sign*T/2;
+ const nx=Math.ceil(2*ax/step),ny=Math.ceil(2*by/step),pos=[],uv=[],idx=[];
+ const value=(x,y)=>{const u=Math.max(0,Math.min(w-1,(x/W+.5)*w-.5)),v=Math.max(0,Math.min(h-1,(.5-y/H)*h-.5)),ix=Math.floor(u),iy=Math.floor(v),fx=u-ix,fy=v-iy;const at=(i,j)=>Math.max(0,Math.min(1,(mask[(Math.min(h-1,j)*w+Math.min(w-1,i))*4+channel]-offset)/range));return (at(ix,iy)*(1-fx)+at(ix+1,iy)*fx)*(1-fy)+(at(ix,iy+1)*(1-fx)+at(ix+1,iy+1)*fx)*fy};
+ let maxDepth=0;
+ function vertex(x,y,zz){pos.push(x,y,zz);uv.push(x/W+.5,y/H+.5)}
+ function tri(a,b,c){if(sign>0)idx.push(a,b,c);else idx.push(a,c,b)}
+ for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+  const x=-ax+2*ax*i/nx,y=-by+2*by*j/ny;
+  const edge=i===0||j===0||i===nx||j===ny;
+  const d=edge?0:depth*value(x,y);maxDepth=Math.max(maxDepth,d);vertex(x,y,z-sign*d);
+ }
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=b+nx+1,d=a+nx+1;tri(a,b,c);tri(a,c,d)}
+ const shape=new THREE.Shape(perimeter(z).map(p=>new THREE.Vector2(p[0],p[1])));
+ shape.holes.push(new THREE.Path([new THREE.Vector2(-ax,-by),new THREE.Vector2(-ax,by),new THREE.Vector2(ax,by),new THREE.Vector2(ax,-by)]));
+ const ring=new THREE.ShapeGeometry(shape),rp=ring.attributes.position,ri=ring.index,base=pos.length/3;
+ for(let i=0;i<rp.count;i++)vertex(rp.getX(i),rp.getY(i),z);
+ for(let i=0;i<ri.count;i+=3)tri(base+ri.getX(i),base+ri.getX(i+1),base+ri.getX(i+2));ring.dispose();
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();g.userData.recess=maxDepth;g.userData.vertices=pos.length/3;return g;
+}
 const faceCache=new Map(),imageOf=s=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=uri(s)});
 function texture(c,color=true){const t=new THREE.CanvasTexture(c);if(color)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
 // Convert a softened height map to tangent-space normals in physical millimetres.
@@ -115,15 +140,15 @@ const bc=bump.getContext('2d'),sc=surface.getContext('2d'),qc=coat.getContext('2
 const bp=bc.createImageData(c.width,c.height),rp=sc.createImageData(c.width,c.height),cp=qc.createImageData(c.width,c.height),sp=pc.createImageData(c.width,c.height);
 for(let i=0;i<mask.data.length;i+=4){const m=mask.data[i+3]/255;const height=190-92*m;const rough=66+70*m;bp.data[i]=bp.data[i+1]=bp.data[i+2]=height;bp.data[i+3]=255;rp.data[i]=rp.data[i+1]=rp.data[i+2]=rough;rp.data[i+3]=255;cp.data[i]=cp.data[i+1]=cp.data[i+2]=Math.round(255*(1-.95*m));cp.data[i+3]=255;sp.data[i]=sp.data[i+1]=sp.data[i+2]=255;sp.data[i+3]=Math.round(255*(1-.7*m))}
 bc.putImageData(bp,0,0);sc.putImageData(rp,0,0);qc.putImageData(cp,0,0);pc.putImageData(sp,0,0);
-const m=ivory.clone();m.color.set('#ffffff');m.map=texture(c);m.roughness=1;m.roughnessMap=texture(surface,false);m.clearcoatMap=texture(coat,false);m.specularIntensityMap=texture(spec,false);m.normalMap=reliefNormal(bump,.12,1.35);m.normalScale.set(1,1);faceCache.set(key,m);return m}
+const m=ivory.clone();m.color.set('#ffffff');m.map=texture(c);m.roughness=1;m.roughnessMap=texture(surface,false);m.clearcoatMap=texture(coat,false);m.specularIntensityMap=texture(spec,false);const cap=recessedCap(mask.data,c.width,c.height,1,.20,detail===1024?.075:.16,3);const result={material:m,cap};faceCache.set(key,result);return result}
 // The supplied Otto mark drives an achromatic relief map on the outside of the clear cap.
 const markim=await imageOf(art.mark),mc=document.createElement('canvas');mc.width=768;mc.height=Math.round(mc.width*H/W);const mx=mc.getContext('2d',{willReadFrequently:true});const mw=mc.width*.64;
 mx.save();mx.translate(mc.width,0);mx.scale(-1,1);mx.drawImage(markim,(mc.width-mw)/2,(mc.height-mw)/2,mw,mw);mx.restore();
 const mp=mx.getImageData(0,0,mc.width,mc.height);for(let i=0;i<mp.data.length;i+=4){const coverage=mp.data[i+3]/255;const l=Math.max(mp.data[i],mp.data[i+1],mp.data[i+2]);const relief=coverage*Math.min(1,l/100);const v=128+100*relief;mp.data[i]=mp.data[i+1]=mp.data[i+2]=v;mp.data[i+3]=255}mx.putImageData(mp,0,0);
-const reverse=glass.clone();reverse.roughness=.078;reverse.normalMap=reliefNormal(mc,.27,1.8);reverse.normalScale.set(1,1);reverse.clearcoat=.40;reverse.clearcoatRoughness=.12;reverse.clearcoatNormalMap=reverse.normalMap;reverse.clearcoatNormalScale.set(1,1);
+const reverse=glass.clone();reverse.roughness=.075;reverse.clearcoat=.30;reverse.clearcoatRoughness=.105;const reverseCap=recessedCap(mp.data,mc.width,mc.height,-1,.28,.085,0,128,100);
 function coating(){const pts=perimeter(-L/2-.012),a=[0,0,-L/2-.012],i=[];for(const p of pts)a.push(...p);for(let j=0;j<pts.length;j++)i.push(0,1+j,1+(j+1)%pts.length);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));g.setIndex(i);const uv=[];for(let k=0;k<a.length;k+=3)uv.push(a[k]/W+.5,a[k+1]/H+.5);g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return new THREE.Mesh(g,bronze)}
-async function tile(name,detail=1024){const root=new THREE.Group();const spin=new THREE.Group();root.add(spin);const m=await face(name,detail);const layers=geos.map((g,i)=>{const group=new THREE.Group();const mats=i===0?[ivory,ivory,m]:i===1?[navy,navy,navy]:[glass,reverse,glass];group.add(new THREE.Mesh(g,mats));if(i===2)group.add(coating());spin.add(group);return group});root.setFace=async n=>{layers[0].children[0].material[2]=await face(n,detail);dirty=true};scene.add(root);return {root,spin,layers,setFace:root.setFace}}
-hero=await tile('Joker1');
+async function tile(name,detail=1024){const root=new THREE.Group();const spin=new THREE.Group();root.add(spin);const f=await face(name,detail);const layers=shells.map((g,i)=>{const group=new THREE.Group();const mats=i===0?[ivory,ivory,ivory]:i===1?[navy,navy,navy]:[glass,glass,glass];group.add(new THREE.Mesh(g,mats));if(i===0)group.add(new THREE.Mesh(f.cap,f.material));if(i===2){group.add(coating());group.add(new THREE.Mesh(reverseCap,reverse))}spin.add(group);return group});const front=layers[0].children[1];root.setFace=async n=>{const f=await face(n,detail);front.geometry=f.cap;front.material=f.material;dirty=true};scene.add(root);return {root,spin,layers,front,setFace:root.setFace}}
+hero=await tile('Joker1');stage.dataset.frontRecess=String(hero.front.geometry.userData.recess);stage.dataset.reverseRecess=String(reverseCap.userData.recess);
 const others=[]; // No decorative objects in the hero.
 let fan=[],fanNames=[],fanLoad=null,fanFailed=false;
 const families=[['Flower','Flower1','Flower2'],['Wind','NorthWind','EastWind','SouthWind'],['Crak','1Crak','5Crak'],['Bam','1Bam','5Bam'],['Dot','1Dot','5Dot'],['Dragon','RedDragon','GreenDragon'],['Soap','SoapDragon'],['Joker','Joker1']];
@@ -142,19 +167,34 @@ async function prepareSet(){
  return fanLoad;
 }
 function placeSet(q,ww,hh,mobile){
- const enter=smooth(.015,.20,q),travel=smooth(.12,.98,q);
- const spacing=mobile?.35:.155,offset=mobile?(.94-1.88*travel):(.12-.24*travel);
- const baseScale=mobile?Math.min(.60,ww/48,hh/72):Math.min(.88,ww/125,hh/52);
+ // A common camera-facing orientation, with no per-tile spin or scale changes.
+ const spacing=mobile?.47:.18,travel=smooth(.10,.99,q);
+ const offset=.72-(7*spacing+.96)*travel;
+ const baseScale=mobile?Math.min(.57,ww*.34/34,hh*.28/42):Math.min(.85,ww*.135/34,hh*.29/42);
+ const bounds=[];
+ cam.updateMatrixWorld();
  for(let i=0;i<fan.length;i++){
-  const o=fan[i],x=(i-3.5)*spacing+offset,arrival=smooth(.015+i*.012,.20+i*.012,q);
-  const z=-6+(i-3.5)*1.15,pr=(75-z)/75;
-  const y=mobile?.34+.30*x:.41+.24*x;
-  o.root.visible=q>0&&arrival>0;
-  o.root.position.set((x+(1-arrival)*.42)*ww*pr,(.5-y+(1-arrival)*.15)*hh*pr,z);
-  o.root.scale.setScalar(Math.max(.0001,baseScale*arrival));
-  o.spin.rotation.set(-.34+.04*Math.sin(i*.5),-.55+i*.22+Math.PI*2*smooth(.17,.98,q),-.24+i*.037);
-  o.layers.forEach(l=>l.position.set(0,0,0)); // The Set is always completely assembled.
+  const o=fan[i],x=i*spacing+offset,z=-5,pr=(75-z)/75;
+  const y=mobile?Math.max(.285,Math.min(.465,.375+.18*x)):.365+.15*x;
+  o.root.position.set(x*ww*pr,(.5-y)*hh*pr,z);
+  o.root.scale.setScalar(baseScale);
+  o.spin.rotation.set(-.23,-.42,-.20);
+  o.layers.forEach(l=>l.position.set(0,0,0));
+  // Conservative projected rectangle for the whole intact tile.
+  o.root.updateMatrixWorld(true);
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for(const xx of [-W/2,W/2])for(const yy of [-H/2,H/2])for(const zz of [-T/2,T/2]){
+   const v=o.spin.localToWorld(new THREE.Vector3(xx,yy,zz)).project(cam);
+   const px=(v.x+1)*stage.clientWidth/2,py=(1-v.y)*stage.clientHeight/2;
+   left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);
+  }
+  o.root.visible=q>.075&&right>0&&left<stage.clientWidth;
+  if(o.root.visible)bounds.push({i,left,right,top,bottom});
  }
+ let gap=Infinity;for(let i=1;i<bounds.length;i++)gap=Math.min(gap,bounds[i].left-bounds[i-1].right);
+ stage.dataset.setGap=String(Number.isFinite(gap)?gap:999);
+ stage.dataset.setBounds=JSON.stringify(bounds);
+ stage.dataset.setFacing=String(fan.every(o=>Math.abs(o.spin.rotation.x+.23)<1e-8&&Math.abs(o.spin.rotation.y+.42)<1e-8&&Math.abs(o.spin.rotation.z+.20)<1e-8));
  stage.dataset.setCount=String(fan.length);stage.dataset.setIntact=String(fan.every(o=>o.layers.every(l=>l.position.lengthSq()<1e-12)));
  stage.dataset.setProgress=String(Math.round(q*1000));
 }
@@ -163,10 +203,10 @@ addEventListener('resize',resize);resize();
 const names=[['Ivory acrylic','Engraved + paint-filled · 4.667 mm'],['Midnight navy','Solid acrylic · 4.667 mm'],['Warm clear acrylic','Bronze underlay · 4.667 mm']];
 function labels(exp){const svg=$('labels');if(exp<.35){svg.innerHTML='';return}const w=stage.clientWidth,h=stage.clientHeight,mobile=w<700;hero.root.updateMatrixWorld(true);const projected=(l,vec)=>{const v=l.localToWorld(vec).project(cam);return {x:(v.x+1)*w/2,y:(1-v.y)*h/2}};const a=hero.layers.map((l,i)=>({...projected(l,new THREE.Vector3(W*.44,0,[L/2,0,-L/2][i])),i}));if(!mobile)a.sort((a,b)=>a.y-b.y);let html='';if(mobile){const ty=Math.max(0,document.querySelector('footer').getBoundingClientRect().top-stage.getBoundingClientRect().top-43);for(let j=0;j<3;j++){const v=a[j],tx=w*(.18+.32*j);const title=['Ivory acrylic','Navy acrylic','Clear acrylic'][v.i];html+='<g opacity="'+Math.min(1,(exp-.35)*2.5)+'"><path d="M'+v.x+' '+v.y+' L'+tx+' '+(ty-12)+' V'+(ty-6)+'"/><circle cx="'+v.x+'" cy="'+v.y+'" r="2"/><text text-anchor="middle" x="'+tx+'" y="'+(ty+7)+'">'+title+'</text><text class="detail" text-anchor="middle" x="'+tx+'" y="'+(ty+20)+'">4.667 mm</text></g>'}}else{a.forEach((v,j)=>{const tx=w*.73,ty=h*(.33+j*.15);html+='<g opacity="'+Math.min(1,(exp-.35)*2.5)+'"><path d="M'+v.x+' '+v.y+' L'+(tx-18)+' '+ty+' H'+(tx-6)+'"/><circle cx="'+v.x+'" cy="'+v.y+'" r="2"/><text x="'+tx+'" y="'+(ty-4)+'">'+names[v.i][0]+'</text><text class="detail" x="'+tx+'" y="'+(ty+12)+'">'+names[v.i][1]+'</text></g>'})}svg.innerHTML=html}
 let last=0;
-function frame(now){requestAnimationFrame(frame);if(document.hidden)return;if(reduced&&!dirty)return;if(now-last<1000/45)return;last=now;dirty=false;const mobile=stage.clientWidth<=700,hh=2*Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*75,ww=hh*cam.aspect;const t=reduced?0:now*.0003,exp=smooth(.24,.47,p)*(1-smooth(.59,.82,p)),isolate=smooth(.04,.28,p);const sh=stage.clientHeight,sr=stage.getBoundingClientRect(),top=document.querySelector('.copy').getBoundingClientRect().bottom-sr.top+15,bottom=document.querySelector('footer').getBoundingClientRect().top-sr.top-(18+58*smooth(.05,.65,exp)),room=Math.max(65,bottom-top);const cy=(top+bottom)/2;hero.root.position.set(mobile?0:.055*ww,mobile?(0.5-cy/sh)*hh:.055*hh+Math.sin(t)*.35,0);const size=mobile?Math.min(.77,room*hh/sh/(43+exp*19),ww/(40+exp*17)):1.06;hero.root.scale.setScalar(size*(1-.10*exp));hero.spin.rotation.set(-.28+pitch-.36*exp,-.36+yaw+Math.PI*smooth(.76,1,p)-.18*exp,-.26-.12*exp);hero.layers.forEach((l,i)=>l.position.z=(1-i)*exp*11.8);if(p>.58||q>0)prepareSet();const heroExit=1-smooth(0,.19,q);hero.root.visible=heroExit>0;hero.root.scale.multiplyScalar(Math.max(.0001,heroExit));hero.root.position.x-=ww*.34*(1-heroExit);hero.root.position.y+=hh*.18*(1-heroExit);placeSet(q,ww,hh,mobile);if(q>0&&!fanFailed&&fan.length!==8)status.textContent='Preparing the collection…';else if(q>0&&fanFailed)status.textContent='Collection artwork failed to load.';else status.textContent='';
+function frame(now){requestAnimationFrame(frame);if(document.hidden)return;if((reduced||stage.clientWidth<=700)&&!dirty)return;if(now-last<1000/45)return;last=now;dirty=false;const mobile=stage.clientWidth<=700,hh=2*Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*75,ww=hh*cam.aspect;const t=reduced?0:now*.0003,exp=smooth(.24,.47,p)*(1-smooth(.59,.82,p)),isolate=smooth(.04,.28,p);const sh=stage.clientHeight,sr=stage.getBoundingClientRect(),top=document.querySelector('.copy').getBoundingClientRect().bottom-sr.top+15,bottom=document.querySelector('footer').getBoundingClientRect().top-sr.top-(18+58*smooth(.05,.65,exp)),room=Math.max(65,bottom-top);const cy=(top+bottom)/2;hero.root.position.set(mobile?0:.055*ww,mobile?(0.5-cy/sh)*hh:.055*hh+Math.sin(t)*.35,0);const size=mobile?Math.min(.77,room*hh/sh/(43+exp*19),ww/(40+exp*17)):1.06;hero.root.scale.setScalar(size*(1-.10*exp));hero.spin.rotation.set(-.28+pitch-.36*exp,-.36+yaw+Math.PI*smooth(.76,1,p)-.18*exp,-.26-.12*exp);hero.layers.forEach((l,i)=>l.position.z=(1-i)*exp*11.8);if(p>.58||q>0)prepareSet();const heroExit=1-smooth(0,.19,q);hero.root.visible=heroExit>0;hero.root.scale.multiplyScalar(Math.max(.0001,heroExit));stage.dataset.frontRecess=String(hero.front.geometry.userData.recess);hero.root.position.x-=ww*.34*(1-heroExit);hero.root.position.y+=hh*.18*(1-heroExit);placeSet(q,ww,hh,mobile);if(q>0&&!fanFailed&&fan.length!==8)status.textContent='Preparing the collection…';else if(q>0&&fanFailed)status.textContent='Collection artwork failed to load.';else status.textContent='';
 
 labels(q>0?0:exp);renderer.render(scene,cam);stage.dataset.renderedProgress=String(Math.round(p*1000));stage.dataset.visibleDecor=others.map((o,i)=>o.root.visible?i:null).filter(i=>i!==null).join(',');stage.dataset.motion=JSON.stringify({p,exp,scale:hero.root.scale.x,y:hero.root.position.y,decor:others.map(o=>o.root.visible?o.root.scale.x:0)});}
 renderer.render(scene,cam);
-status.textContent='';document.documentElement.dataset.renderer='webgl';document.documentElement.dataset.build='material-04-set-preview';sync();requestAnimationFrame(frame);
+status.textContent='';document.documentElement.dataset.renderer='webgl';document.documentElement.dataset.build='material-05-real-deboss-fixed-fan';sync();requestAnimationFrame(frame);
 }catch(e){console.error(e);document.documentElement.dataset.renderer='fallback';status.textContent='3D unavailable on this browser. Artwork preview shown.';$('fallback').style.opacity=1;view.style.display='none'}
 </script></body></html>
