@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   screenshots:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -35,11 +35,11 @@ jobs:
               await page.route('https://cdn.jsdelivr.net/npm/**',async route=>{
                 const path=new URL(route.request().url()).pathname;
                 const local=path.replace('/npm/three@0.160.1/','/node_modules/three/').replace('/npm/gsap@3.12.5/','/node_modules/gsap/');
-                if(local.startsWith('/node_modules/')) await route.fulfill({response:await page.request.get('http://127.0.0.1:8000'+local)});
+                if(local.startsWith('/node_modules/')) {const response=await page.request.get('http://127.0.0.1:8000'+local);await route.fulfill({response,headers:{...response.headers(),'access-control-allow-origin':'*'}});}
                 else await route.continue();
               });
               await page.goto('http://127.0.0.1:8000/vignette-v2/',{waitUntil:'domcontentloaded'});
-              await page.waitForFunction(()=>document.documentElement.dataset.renderer,{timeout:60000});
+              await page.waitForFunction(()=>document.documentElement.dataset.renderer,null,{timeout:60000});
               const renderer=await page.locator('html').getAttribute('data-renderer');
               for(const p of [0,250,500,750,1000]){
                 await page.locator('#progress').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},p);
