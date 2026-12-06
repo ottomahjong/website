@@ -38,7 +38,7 @@ export async function makePackaging({THREE,studio,hero,face,geos,getFan,markImag
  board(rig,iw,ih,.35,0,0,t+.175,inside);
  const lid=new THREE.Group();lid.position.set(0,h/2,z);rig.add(lid);
  const lidThickness=3;
- board(lid,w,h,lidThickness,0,-h/2,lidThickness/2,paper);
+ const lidBoard=board(lid,w,h,lidThickness,0,-h/2,lidThickness/2,paper);
  const closed=shot==='package-closed',covered=shot==='package-covered';lid.rotation.x=closed?0:-Math.PI*0.57;
  // Use original logo luminance solely as a negative relief mask; no pigment or foil.
  const img=await markImage;const mask=document.createElement('canvas');mask.width=1024;mask.height=Math.round(1024*h/w);const mx=mask.getContext('2d',{willReadFrequently:true});
@@ -49,12 +49,17 @@ export async function makePackaging({THREE,studio,hero,face,geos,getFan,markImag
  for(let i=0;i<px.data.length;i+=4){const a=px.data[i+3]/255,l=Math.max(px.data[i],px.data[i+1],px.data[i+2]);const v=255-Math.round(235*a*Math.min(1,l/150));px.data[i]=px.data[i+1]=px.data[i+2]=v;px.data[i+3]=255}mx.putImageData(px,0,0);
  const relief=new THREE.CanvasTexture(mask);owned.push(relief);
  const deboss=paper.clone();deboss.bumpMap=relief;deboss.bumpScale=.65;materials.push(deboss);
- const lidFace=new THREE.PlaneGeometry(w,h);owned.push(lidFace);const brand=new THREE.Mesh(lidFace,deboss);brand.position.set(0,-h/2,lidThickness+.006);brand.receiveShadow=true;lid.add(brand);
+ // Integrate the finish into the board face, avoiding overlapping coplanar planes.
+ const printCanvas=document.createElement('canvas');printCanvas.width=1024;printCanvas.height=mask.height;
+ const pc=printCanvas.getContext('2d');pc.fillStyle='#1a2137';pc.fillRect(0,0,printCanvas.width,printCanvas.height);
+ pc.save();pc.translate(printCanvas.width/2,printCanvas.height/2);pc.rotate(Math.PI);pc.textAlign='center';pc.textBaseline='middle';pc.fillStyle='#f5eddf';pc.font='italic 36px Georgia';pc.fillText('The art of gathering.',0,0);pc.restore();
+ const printMap=new THREE.CanvasTexture(printCanvas);printMap.colorSpace=THREE.SRGBColorSpace;owned.push(printMap);
+ const printedLid=paper.clone();printedLid.color.set('#ffffff');printedLid.map=printMap;materials.push(printedLid);
+ lidBoard.material=[paper,paper,paper,paper,deboss,printedLid];
  // At the packaging scale, reuse the exact exterior geometry and original artwork material.
  // Low-detail cap surfaces are used here only; macro images keep the full recessed mesh.
  if(!closed){
   const fan=getFan();if(fan.length!==8)throw Error('Packaging requires the original tile family assets');
-  const records=JSON.parse(document.querySelector('#stage').dataset.setFamilies||'[]');
   const names=['Joker1','Flower1','NorthWind','1Crak','1Bam','1Dot','RedDragon','SoapDragon'];
   const faces=await Promise.all(names.map(n=>face(n,512)));
   const base=hero.layers;
@@ -67,19 +72,19 @@ export async function makePackaging({THREE,studio,hero,face,geos,getFan,markImag
    for(let layer=0;layer<2;layer++){
     const tile=new THREE.Group();tile.position.set(x,y,t+.35+fit.tileT*(layer+.5));rig.add(tile);
     for(let j=0;j<3;j++){
-     const mats=j===0?[shellMats[0][0],shellMats[0][1],frontMat[n]]:shellMats[j];
+     const mats=j===0?[shellMats[0][0],shellMats[0][1],layer===1?frontMat[n]:shellMats[0][2]]:shellMats[j];
      const mesh=new THREE.Mesh(geos[j],mats);mesh.castShadow=j!==2;mesh.receiveShadow=true;tile.add(mesh);
     }
     if(layer===1){const coat=base[2].children[1].clone();tile.add(coat)}
    }
   }
   if(covered){
-   const c=document.createElement('canvas');c.width=768;c.height=896;const cc=c.getContext('2d');cc.fillStyle='#f5eddf';cc.fillRect(0,0,c.width,c.height);cc.fillStyle='#1a2137';cc.textAlign='center';cc.font='72px Georgia';cc.fillText('Vignette.',384,350);cc.font='italic 38px Georgia';cc.fillText('The art of gathering.',384,420);cc.font='24px Arial';cc.fillText('OTTO MAHJONG',384,740);
+   const c=document.createElement('canvas');c.width=768;c.height=896;const cc=c.getContext('2d');cc.fillStyle='#f5eddf';cc.fillRect(0,0,c.width,c.height);cc.fillStyle='#1a2137';cc.textAlign='center';cc.font='72px Georgia';cc.fillText('Vignette.',384,350);cc.font='italic 38px Georgia';cc.fillText('The art of gathering.',384,420);const markSize=96;cc.drawImage(img,336,650,markSize,markSize);const markData=cc.getImageData(336,650,markSize,markSize);for(let i=0;i<markData.data.length;i+=4){const l=Math.min(1,Math.max(markData.data[i],markData.data[i+1],markData.data[i+2])/150);markData.data[i]=Math.round(245*(1-l)+26*l);markData.data[i+1]=Math.round(237*(1-l)+33*l);markData.data[i+2]=Math.round(223*(1-l)+55*l)}cc.putImageData(markData,336,650);
    const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;owned.push(map);const card=new THREE.MeshStandardMaterial({map,roughness:.92});materials.push(card);
    // The card spans the well, with both edges resting on the foam.
    const cw=ww+8,ch=wh+8,cd=.65;
-   board(rig,cw,ch,cd,centers[0],0,f+cd/2,inside);
-   const cg=new THREE.PlaneGeometry(cw,ch);owned.push(cg);const print=new THREE.Mesh(cg,card);print.position.set(centers[0],0,f+cd+.005);rig.add(print);
+   const cardstock=new THREE.MeshStandardMaterial({color:'#f5eddf',roughness:.94});materials.push(cardstock);
+   board(rig,cw,ch,cd,centers[0],0,f+cd/2,[cardstock,cardstock,cardstock,cardstock,card,cardstock]);
   }
  }
  return {rig,closed,dispose:()=>{owned.forEach(x=>x.dispose());materials.forEach(x=>x.dispose())}};
