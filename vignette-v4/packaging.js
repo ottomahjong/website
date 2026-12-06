@@ -1,17 +1,17 @@
-// Packaging geometry is a provisional fit study, in millimetres.
-// The approved tile mesh and original logo are supplied by the existing scene.
-export const fit={tileW:22.225,tileH:31.75,tileT:14,cols:7,rows:6,gap:.35,clearance:.8,wall:3,marginX:15,marginY:24,divider:16,notchRadius:12.5,foamTop:32.5,wallTop:39};
-fit.wellW=fit.cols*fit.tileW+(fit.cols-1)*fit.gap+2*fit.clearance;
-fit.wellH=fit.rows*fit.tileH+(fit.rows-1)*fit.gap+2*fit.clearance;
-fit.innerW=2*fit.wellW+2*fit.marginX+fit.divider;
-fit.innerH=fit.wellH+2*fit.marginY;
-fit.width=fit.innerW+2*fit.wall;fit.height=fit.innerH+2*fit.wall;
-fit.capacity=2*fit.cols*fit.rows*2;
-fit.notchDiameter=2*fit.notchRadius;
-fit.remainingFoam=fit.marginY-fit.notchRadius;
-if(fit.remainingFoam<10||fit.notchDiameter>=fit.wellW)throw Error('Insufficient foam around finger-access cuts');
+// Millimetre fit study. Four 40-tile flat lays, two per bay. All accessory sizes are provisional.
+export const fit={tileW:22.225,tileH:31.75,tileT:14,cols:5,rows:8,gap:.35,clearance:.8,wall:3,divider:16,notchRadius:12.5,foamTop:34,trayDepth:30,wrapHeight:14.8,lidClearance:2,lidThickness:3};
+fit.width=370.55;fit.height=247.85;fit.innerW=fit.width-2*fit.wall;fit.innerH=fit.height-2*fit.wall;
+// Tiles rotate 90 degrees in each 5 by 8 pack to preserve the approved footprint.
+fit.wellW=fit.cols*fit.tileH+(fit.cols-1)*fit.gap+2*fit.clearance;
+fit.wellH=fit.rows*fit.tileW+(fit.rows-1)*fit.gap+2*fit.clearance;
+fit.marginX=(fit.innerW-2*fit.wellW-fit.divider)/2;fit.marginY=(fit.innerH-fit.wellH)/2;
+fit.wallTop=fit.foamTop+fit.trayDepth+fit.lidClearance;fit.totalHeight=fit.wallTop+fit.lidThickness;
+fit.trayW=fit.innerW-2;fit.trayH=fit.innerH-2;fit.capacity=2*fit.cols*fit.rows*2;
+fit.notchDiameter=2*fit.notchRadius;fit.remainingFoam=fit.marginY-fit.notchRadius;
+fit.packCount=4;fit.packTiles=40;fit.packHeight=fit.wrapHeight;
+if(fit.capacity!==160||fit.remainingFoam<10||fit.marginX<10||3.35+2*fit.wrapHeight>fit.foamTop)throw Error('Invalid packaging fit');
 Object.freeze(fit);
-export async function makePackaging({THREE,studio,hero,face,geos,getFan,markImage,shot}){
+export async function makePackaging({THREE,studio,hero,face,geos,art,markImage,shot}){
  const {width:w,height:h,wall:t,wallTop:z,foamTop:f,innerW:iw,innerH:ih,wellW:ww,wellH:wh}=fit;
  const rig=new THREE.Group();studio.add(rig);
  const owned=[],materials=[];
@@ -59,35 +59,62 @@ export async function makePackaging({THREE,studio,hero,face,geos,getFan,markImag
  const printMap=new THREE.CanvasTexture(printCanvas);printMap.colorSpace=THREE.SRGBColorSpace;owned.push(printMap);
  const printedLid=paper.clone();printedLid.color.set('#ffffff');printedLid.map=printMap;materials.push(printedLid);
  lidBoard.material=[paper,paper,paper,paper,deboss,printedLid];
- // At the packaging scale, reuse the exact exterior geometry and original artwork material.
- // Low-detail cap surfaces are used here only; macro images keep the full recessed mesh.
+ // Low-resolution original SVG maps are sufficient at package scale; the macro renderer retains the true recessed meshes.
  if(!closed){
-  const fan=getFan();if(fan.length!==8)throw Error('Packaging requires the original tile family assets');
-  const names=['Joker1','Flower1','NorthWind','1Crak','1Bam','1Dot','RedDragon','SoapDragon'];
-  const faces=await Promise.all(names.map(n=>face(n,512)));
-  const base=hero.layers;
-  const frontMat=faces.map(a=>a.material);
-  const shellMats=base.map(l=>l.children[0].material);
-  for(let well=0;well<2;well++)for(let row=0;row<fit.rows;row++)for(let col=0;col<fit.cols;col++){
-   const n=(well*5+Math.floor((row*fit.cols+col)/4))%names.length;
-   const x=centers[well]+(col-(fit.cols-1)/2)*(fit.tileW+fit.gap),y=(row-(fit.rows-1)/2)*(fit.tileH+fit.gap);
-   // The hidden lower layer is represented by solid shared exterior meshes.
-   for(let layer=0;layer<2;layer++){
-    const tile=new THREE.Group();tile.position.set(x,y,t+.35+fit.tileT*(layer+.5));rig.add(tile);
-    for(let j=0;j<3;j++){
-     const mats=j===0?[shellMats[0][0],shellMats[0][1],layer===1?frontMat[n]:shellMats[0][2]]:shellMats[j];
-     const mesh=new THREE.Mesh(geos[j],mats);mesh.castShadow=j!==2;mesh.receiveShadow=true;tile.add(mesh);
-    }
-    if(layer===1){const coat=base[2].children[1].clone();tile.add(coat)}
-   }
+  const base=hero.layers,shellMats=base.map(l=>l.children[0].material);
+  const mapCache=new Map();
+  async function paint(name){
+   if(!name)return shellMats[0][2];
+   if(mapCache.has(name))return mapCache.get(name);
+   if(!art[name])throw Error('Missing approved artwork '+name);
+   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art[name]);await img.decode();
+   const src=document.createElement('canvas');src.width=Math.round(320*img.naturalWidth/img.naturalHeight);src.height=320;const sc=src.getContext('2d',{willReadFrequently:true});sc.drawImage(img,0,0,src.width,src.height);const pix=sc.getImageData(0,0,src.width,src.height).data;
+   let x0=src.width,y0=src.height,x1=0,y1=0;for(let y=0;y<src.height;y++)for(let x=0;x<src.width;x++){const i=(y*src.width+x)*4;if(pix[i+3]>15&&Math.min(pix[i],pix[i+1],pix[i+2])<245){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}}
+   const c=document.createElement('canvas');c.width=192;c.height=Math.round(192*fit.tileH/fit.tileW);const ctx=c.getContext('2d');ctx.fillStyle='#f0e4cf';ctx.fillRect(0,0,c.width,c.height);const ah=24.119/fit.tileH*c.height,aw=ah*(x1-x0+1)/(y1-y0+1);
+   ctx.drawImage(src,x0,y0,x1-x0+1,y1-y0+1,(c.width-aw)/2,(c.height-ah)/2,aw,ah);
+   const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;owned.push(map);
+   const mat=shellMats[0][2].clone();mat.color.set('#ffffff');mat.map=map;materials.push(mat);mapCache.set(name,mat);return mat;
+  }
+  const suit=n=>Array.from({length:36},(_,i)=>String(Math.floor(i/4)+1)+n).concat([null,null,null,null]);
+  // Exact artwork allocation within the four bundles is not yet a manufacturing manifest.
+  const mixed=['NorthWind','EastWind','SouthWind','WestWind','RedDragon','GreenDragon','SoapDragon'].flatMap(n=>Array(4).fill(n)).concat(['Flower1','Flower2','Flower3','Flower4','Joker1','Joker2','Joker3','Joker4',null,null,null,null]);
+  const packs=[suit('Crak'),suit('Bam'),suit('Dot'),mixed];
+  const unique=[...new Set(packs.flat())];await Promise.all(unique.map(paint));
+  const film=new THREE.MeshPhysicalMaterial({color:'#ffffff',transparent:true,opacity:.075,roughness:.19,metalness:0,depthWrite:false,clearcoat:.65});materials.push(film);
+  const bronze=base[2].children[1];
+  for(let well=0;well<2;well++)for(let layer=0;layer<2;layer++){
+   const pack=new THREE.Group();pack.position.set(centers[well],0,t+.35+fit.wrapHeight*layer);pack.visible=!covered;rig.add(pack);
+   const list=packs[well*2+layer];const buckets=new Map();
+   const matrix=new THREE.Matrix4(),rot=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),Math.PI/2),scale=new THREE.Vector3(1,1,1);
+   const positions=list.map((name,i)=>({name,p:new THREE.Vector3((i%fit.cols-(fit.cols-1)/2)*(fit.tileH+fit.gap),(Math.floor(i/fit.cols)-(fit.rows-1)/2)*(fit.tileW+fit.gap),fit.wrapHeight/2)}));
+   for(const item of positions){if(!buckets.has(item.name))buckets.set(item.name,[]);buckets.get(item.name).push(item)}
+   function instances(geo,mat,items,shadow=true){const mesh=new THREE.InstancedMesh(geo,mat,items.length);items.forEach((item,i)=>{matrix.compose(item.p,rot,scale);mesh.setMatrixAt(i,matrix)});mesh.castShadow=shadow;mesh.receiveShadow=true;pack.add(mesh)}
+   // All 160 tiles use the approved three-layer exterior geometry.
+   for(const [name,items] of buckets)instances(geos[0],[shellMats[0][0],shellMats[0][1],mapCache.get(name)||shellMats[0][2]],items);
+   instances(geos[1],shellMats[1],positions);instances(geos[2],shellMats[2],positions,false);
+   // Coating mesh uses the original geometry/material, including its own local offset.
+   const coatingPositions=positions.map(item=>({p:item.p.clone().add(bronze.position.clone().applyQuaternion(rot))}));instances(bronze.geometry,bronze.material,coatingPositions,false);
+   board(pack,ww-1,wh-1,.12,0,0,fit.wrapHeight-.18,film).castShadow=false;
   }
   if(covered){
-   const c=document.createElement('canvas');c.width=768;c.height=896;const cc=c.getContext('2d');cc.fillStyle='#f5eddf';cc.fillRect(0,0,c.width,c.height);cc.fillStyle='#1a2137';cc.textAlign='center';cc.font='72px Georgia';cc.fillText('Vignette.',384,350);cc.font='italic 38px Georgia';cc.fillText('The art of gathering.',384,420);const markSize=96;cc.drawImage(img,336,650,markSize,markSize);const markData=cc.getImageData(336,650,markSize,markSize);for(let i=0;i<markData.data.length;i+=4){const l=Math.min(1,Math.max(markData.data[i],markData.data[i+1],markData.data[i+2])/150);markData.data[i]=Math.round(245*(1-l)+26*l);markData.data[i+1]=Math.round(237*(1-l)+33*l);markData.data[i+2]=Math.round(223*(1-l)+55*l)}cc.putImageData(markData,336,650);
-   const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;owned.push(map);const card=new THREE.MeshStandardMaterial({map,roughness:.92});materials.push(card);
-   // The card spans the well, with both edges resting on the foam.
-   const cw=ww+8,ch=wh+8,cd=.65;
-   const cardstock=new THREE.MeshStandardMaterial({color:'#f5eddf',roughness:.94});materials.push(cardstock);
-   board(rig,cw,ch,cd,centers[0],0,f+cd/2,[cardstock,cardstock,cardstock,cardstock,card,cardstock]);
+   const tray=new THREE.Group();tray.position.z=f;rig.add(tray);
+   const tw=fit.trayW,th=fit.trayH,td=fit.trayDepth,edge=10,baseDepth=2.5;
+   board(tray,tw,th,baseDepth,0,0,baseDepth/2,paper);
+   const wells=[{x:-67,y:37,w:208,h:146,depth:12},{x:109,y:57,w:124.5,h:104,depth:25},{x:109,y:-43,w:124.5,h:88,depth:5},{x:0,y:-94,w:342.5,h:30,depth:8}];
+   const outline=new THREE.Shape();outline.moveTo(-tw/2,-th/2);outline.lineTo(tw/2,-th/2);outline.lineTo(tw/2,th/2);outline.lineTo(-tw/2,th/2);outline.closePath();
+   for(const v of wells){const a=v.x-v.w/2,b=v.x+v.w/2,c=v.y-v.h/2,d=v.y+v.h/2;outline.holes.push(new THREE.Path([new THREE.Vector2(a,c),new THREE.Vector2(a,d),new THREE.Vector2(b,d),new THREE.Vector2(b,c),new THREE.Vector2(a,c)]))}
+   const g=new THREE.ExtrudeGeometry(outline,{depth:td-baseDepth,bevelEnabled:false});owned.push(g);const foamMesh=new THREE.Mesh(g,foam);foamMesh.position.z=baseDepth;foamMesh.castShadow=foamMesh.receiveShadow=true;tray.add(foamMesh);
+   for(const v of wells){const height=td-v.depth-baseDepth;if(height>0)board(tray,v.w,v.h,height,v.x,v.y,baseDepth+height/2,foam)}
+   const wood=new THREE.MeshStandardMaterial({color:'#48372e',roughness:.58});const cloth=new THREE.MeshStandardMaterial({color:'#1a2137',roughness:.96,bumpMap:grain,bumpScale:.22});const metal=new THREE.MeshStandardMaterial({color:'#b47d50',metalness:.88,roughness:.28});materials.push(wood,cloth,metal);
+   for(let i=0;i<2;i++)board(tray,197,133,2.5,-67,37,19.25+2.5*i,wood);
+   const sleeveCanvas=document.createElement('canvas');sleeveCanvas.width=768;sleeveCanvas.height=558;const sc=sleeveCanvas.getContext('2d');sc.fillStyle='#1a2137';sc.fillRect(0,0,768,558);sc.fillStyle='#d5a896';sc.textAlign='center';sc.font='32px Georgia';sc.fillText('Vignette.',384,270);sc.font='18px Arial';sc.fillText('TILE GUIDES',384,325);
+   const sleeveMap=new THREE.CanvasTexture(sleeveCanvas);sleeveMap.colorSpace=THREE.SRGBColorSpace;owned.push(sleeveMap);const sleeveMat=paper.clone();sleeveMat.color.set('#ffffff');sleeveMat.map=sleeveMap;materials.push(sleeveMat);
+   board(tray,190,138,4.5,-67,37,25.25,[paper,paper,paper,paper,sleeveMat,paper]);
+   // Pouch placeholder is a softly rounded envelope within the approved loaded-pouch limit.
+   const pg=new THREE.SphereGeometry(1,40,24);owned.push(pg);const pouch=new THREE.Mesh(pg,cloth);pouch.scale.set(55,46,11.5);pouch.position.set(109,57,16.5);pouch.castShadow=pouch.receiveShadow=true;tray.add(pouch);
+   for(let i=0;i<3;i++){const cg=new THREE.CylinderGeometry(15,15,3,48);owned.push(cg);const coin=new THREE.Mesh(cg,metal);coin.rotation.x=Math.PI/2;coin.position.set(70+39*i,-28,26.5);coin.castShadow=coin.receiveShadow=true;tray.add(coin)}
+   board(tray,22.225,31.75,3,109,-68,26.5,metal);
+   for(let i=0;i<2;i++)board(tray,320,22,3,0,-94,23.5+3*i,wood);
   }
  }
  return {rig,closed,fit,dispose:()=>{owned.forEach(x=>x.dispose());materials.forEach(x=>x.dispose())}};
