@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vignette | Otto Mahjong — Hero + The Set | Deboss study</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vignette | Otto Mahjong — Hero + The Set | Orbital study</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c101a;color:#f5eddf;font-family:Jost,Arial,sans-serif}button,select,input{font:inherit;color:inherit}button,select{border:1px solid #b18d7559;background:#141923;padding:9px 13px;border-radius:0;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #d5a896;outline-offset:3px}#story{height:380svh}#stage{height:100svh;position:sticky;top:0;overflow:hidden;background:radial-gradient(ellipse at 60% 35%,#373033 0,#181b28 41%,#090d16 85%)}#stage:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(120deg,#c6a27c07 0px,#c6a27c07 1px,transparent 1px,transparent 4px);pointer-events:none}#view{position:absolute;inset:0;touch-action:pan-y;cursor:grab}#view:active{cursor:grabbing}#view canvas{width:100%;height:100%;display:block;touch-action:pan-y}header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:28px 5%;z-index:3;pointer-events:none}#logo{width:146px;height:50px;object-fit:contain;object-position:left center}header span{font-size:11px;letter-spacing:.16em;color:#d5a896}.copy{position:absolute;left:5%;top:26%;width:30%;pointer-events:none;z-index:2}.kicker{font-size:11px;letter-spacing:.16em;color:#d5a896;margin:0 0 16px}h1{font:400 clamp(46px,7vw,104px)/.95 Jost,sans-serif;letter-spacing:-.045em;margin:0 0 14px}#sub{font:italic 400 clamp(24px,3.1vw,42px)/1.12 'Cormorant Garamond',Georgia,serif;color:#e9d8c4;margin:0}#desc{font:400 16px/1.5 'Cormorant Garamond',Georgia,serif;max-width:240px;color:#c8b9ab;margin:24px 0 0}.rule{width:42px;height:1px;background:#af6b4f;margin-top:24px}#labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}#labels path{fill:none;stroke:#c5ac95;stroke-width:.8}#labels circle{fill:#d5a896}#labels text{font-family:Jost,Arial,sans-serif;font-size:12px;fill:#f5eddf}#labels .detail{font-size:10px;fill:#cfb7a3}footer{position:absolute;bottom:0;left:5%;right:5%;z-index:3;padding-bottom:20px}.spec{display:flex;gap:15px;flex-wrap:wrap;border-bottom:1px solid #b694743d;padding-bottom:12px;font-size:12px;color:#d7c8b7}.spec span b{font-weight:500;color:#f5eddf}.controls{display:flex;align-items:center;gap:12px;padding-top:12px;flex-wrap:wrap;font-size:12px}.controls input{accent-color:#af6b4f;flex:1;min-width:60px}.controls label{color:#d5a896}.controls select{max-width:140px}#status{position:absolute;top:90px;right:5%;font-size:12px;color:#d5a896;z-index:4;max-width:220px;text-align:right}#fallback{position:absolute;inset:20% 20% 25%;display:grid;place-items:center;pointer-events:none;opacity:0}#fallback img{max-height:100%;max-width:65%;background:#f5eddf;border-radius:8%;padding:20px;box-shadow:6px 6px 0 #1a2137,12px 12px 0 #af6b4f,0 0 70px #c28c5d40}#end{padding:70px 6%;background:#f5eddf;color:#1a2137}#end h2{font-size:42px;font-weight:400;margin:0 0 15px}#end p{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;margin:0;max-width:650px}@media(max-width:700px){header{padding:18px 5%}#logo{width:104px;height:38px}.copy{top:12%;width:90%}h1{font-size:48px}#sub{font-size:25px}#desc,.rule{display:none}footer{padding-bottom:12px}.spec{gap:6px 13px;font-size:10px}.controls{gap:7px;font-size:11px}.controls select{max-width:104px}button,select{padding:8px}#status{top:65px;font-size:10px}#labels text{font-size:10px}#labels .detail{font-size:9px}}@media(prefers-reduced-motion:reduce){#story{height:240svh}}
@@ -38,6 +38,7 @@
 #stage[data-mode="set"] #view{cursor:default}
 @media(max-width:700px){#set-copy{top:65%;left:6%;right:6%}#set-copy h2{font-size:clamp(44px,12vw,58px)}#set-copy p:last-child{font-size:24px}}
 @media(prefers-reduced-motion:reduce){#story{height:390svh}}
+@media(max-width:700px){#set-copy{top:69%}#stage[data-mode="set"] header{background:linear-gradient(#0e111bd9,transparent)}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
@@ -76,8 +77,8 @@ tc.putImageData(pixels,0,0);const backdrop=new THREE.CanvasTexture(textile);back
 const pmrem=new THREE.PMREMGenerator(renderer);const ew=512,eh=256,edata=new Float32Array(ew*eh*4);
 for(let y=0;y<eh;y++)for(let x=0;x<ew;x++){const u=x/ew,v=y/eh,i=(y*ew+x)*4;const panel=(a,b,sx,sy)=>Math.exp(-Math.pow((u-a)/sx,4)-Math.pow((v-b)/sy,4));const k=panel(.23,.28,.075,.17)*3.6,f=panel(.69,.38,.040,.16)*.85,r=panel(.87,.48,.018,.25)*5.4,back=panel(.48,.36,.10,.19)*.8,strip=panel(.04,.53,.012,.30)*3.8;edata[i]=.028+k+f*.67+r+back+strip;edata[i+1]=.035+k*.85+f*.85+r*.61+back*.78+strip*.82;edata[i+2]=.055+k*.69+f+r*.34+back*.58+strip*.64;edata[i+3]=1}
 const env=new THREE.DataTexture(edata,ew,eh,THREE.RGBAFormat,THREE.FloatType);env.mapping=THREE.EquirectangularReflectionMapping;env.needsUpdate=true;scene.environment=pmrem.fromEquirectangular(env).texture;env.dispose();pmrem.dispose();
-function light(color,intensity,pos){const l=new THREE.DirectionalLight(color,intensity);l.position.set(...pos);scene.add(l)}
-light('#fff0d7',1.35,[-35,45,45]);light('#b2c6f5',.22,[40,10,30]);light('#ffb779',.85,[24,-20,-40]);light('#f9d3b0',.3,[-28,35,-40]);scene.add(new THREE.AmbientLight('#9aaac4',.055));
+function light(color,intensity,pos){const l=new THREE.DirectionalLight(color,intensity);l.position.set(...pos);scene.add(l);return l}
+const keyLight=light('#fff0d7',1.35,[-35,45,45]);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;keyLight.shadow.mapSize.set(1024,1024);Object.assign(keyLight.shadow.camera,{left:-56,right:56,top:56,bottom:-56,near:1,far:180});keyLight.shadow.camera.updateProjectionMatrix();keyLight.shadow.bias=-.0002;keyLight.shadow.normalBias=.035;keyLight.shadow.radius=2;light('#b2c6f5',.22,[40,10,30]);light('#ffb779',.85,[24,-20,-40]);light('#f9d3b0',.3,[-28,35,-40]);scene.add(new THREE.AmbientLight('#9aaac4',.055));
 const W=22.225,H=31.75,T=14,R=2,B=2,L=T/3;
 const ivory=new THREE.MeshPhysicalMaterial({color:'#f0e4cf',roughness:.24,clearcoat:.28,clearcoatRoughness:.20,specularIntensity:.55,envMapIntensity:.68,ior:1.49});
 const navy=new THREE.MeshPhysicalMaterial({color:'#171839',roughness:.21,clearcoat:.32,clearcoatRoughness:.17,specularIntensity:.48,envMapIntensity:.72,ior:1.49});
@@ -161,26 +162,29 @@ async function prepareSet(){
   if(globalThis.crypto?.subtle){const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!=='0787f3505c27aee229edbb4083e314a27948de7794e221b7f7400617b901745f')throw Error('Set asset integrity check failed')}
   Object.assign(art,JSON.parse(new TextDecoder().decode(raw)));
   fanNames=families.map(([family,...pool])=>({family,name:pool[Math.floor(Math.random()*pool.length)]}));
-  for(const item of fanNames){const o=await tile(item.name,512);o.root.visible=false;fan.push(o);await new Promise(resolve=>setTimeout(resolve,0))}
+  for(const item of fanNames){const o=await tile(item.name,512);o.root.visible=false;o.root.traverse(m=>{if(m.isMesh){const materials=Array.isArray(m.material)?m.material:[m.material];m.castShadow=materials.every(v=>!v.transmission);m.receiveShadow=true}});fan.push(o);await new Promise(resolve=>setTimeout(resolve,0))}
   stage.dataset.setReady='true';stage.dataset.setFamilies=JSON.stringify(fanNames);dirty=true;
  })().catch(e=>{fanFailed=true;stage.dataset.setReady='error';console.error(e);dirty=true});
  return fanLoad;
 }
+// One circular rail in an oblique plane, not eight independent animations.
+const railD=new THREE.Vector3(.81,-.42,-.41).normalize();
+const railE=new THREE.Vector3(.42,.81,0).normalize();
+const railNormal=new THREE.Vector3().crossVectors(railD,railE).normalize();
 function placeSet(q,ww,hh,mobile){
- // A common camera-facing orientation, with no per-tile spin or scale changes.
- const spacing=mobile?.47:.18,travel=smooth(.10,.99,q);
- const offset=.72-(7*spacing+.96)*travel;
- const baseScale=mobile?Math.min(.57,ww*.34/34,hh*.28/42):Math.min(.85,ww*.135/34,hh*.29/42);
- const bounds=[];
+ const travel=smooth(.08,.98,q),phase=-.90+8.80*travel;
+ const radius=ww*(mobile?2.20:1.40),interval=mobile?.145:.143;
+ const baseScale=mobile?Math.min(.62,ww*.335/28,hh*.30/39):Math.min(.83,ww*.195/28,hh*.36/39);
+ const center=new THREE.Vector3(0,hh*.15,4).addScaledVector(railE,-radius);
+ const bounds=[],active=[];
  cam.updateMatrixWorld();
  for(let i=0;i<fan.length;i++){
-  const o=fan[i],x=i*spacing+offset,z=-5,pr=(75-z)/75;
-  const y=mobile?Math.max(.285,Math.min(.465,.375+.18*x)):.365+.15*x;
-  o.root.position.set(x*ww*pr,(.5-y)*hh*pr,z);
+  const o=fan[i],theta=(i-phase)*interval;
+  o.root.position.copy(center).addScaledVector(railD,radius*Math.sin(theta)).addScaledVector(railE,radius*Math.cos(theta));
   o.root.scale.setScalar(baseScale);
-  o.spin.rotation.set(-.23,-.42,-.20);
+  // A small coordinated attitude offset, always exposing the engraved face.
+  o.spin.rotation.set(-.34+.13*theta,-.48+.28*theta,.15+.18*theta);
   o.layers.forEach(l=>l.position.set(0,0,0));
-  // Conservative projected rectangle for the whole intact tile.
   o.root.updateMatrixWorld(true);
   let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
   for(const xx of [-W/2,W/2])for(const yy of [-H/2,H/2])for(const zz of [-T/2,T/2]){
@@ -188,15 +192,27 @@ function placeSet(q,ww,hh,mobile){
    const px=(v.x+1)*stage.clientWidth/2,py=(1-v.y)*stage.clientHeight/2;
    left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);
   }
-  o.root.visible=q>.075&&right>0&&left<stage.clientWidth;
-  if(o.root.visible)bounds.push({i,left,right,top,bottom});
+  // Culling is outside the visible arc. No visible object switches orientation.
+  o.root.visible=q>.035&&Math.abs(theta)<1.10&&right>0&&left<stage.clientWidth&&bottom>0&&top<stage.clientHeight;
+  if(o.root.visible){bounds.push({i,left,right,top,bottom,theta,z:o.root.position.z});active.push(o)}
  }
- let gap=Infinity;for(let i=1;i<bounds.length;i++)gap=Math.min(gap,bounds[i].left-bounds[i-1].right);
- stage.dataset.setGap=String(Number.isFinite(gap)?gap:999);
+ let gap=999,overlap=0,clearance=999;
+ for(let i=1;i<bounds.length;i++){
+  const a=bounds[i-1],b=bounds[i],x=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left)),y=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+  gap=Math.min(gap,b.left-a.right);if(y>0)overlap=Math.max(overlap,x/Math.min(a.right-a.left,b.right-b.left));
+  // A separating plane along the first tile's face normal: positive = physically separated.
+  const A=active[i-1],B=active[i],n=new THREE.Vector3(0,0,1).applyQuaternion(A.spin.quaternion),inv=B.spin.quaternion.clone().invert(),local=n.clone().applyQuaternion(inv);
+  const extB=baseScale*(Math.abs(local.x)*W/2+Math.abs(local.y)*H/2+Math.abs(local.z)*T/2);
+  clearance=Math.min(clearance,Math.abs(B.root.position.clone().sub(A.root.position).dot(n))-baseScale*T/2-extB);
+ }
+ stage.dataset.setGap=String(gap);stage.dataset.setOverlap=String(overlap);stage.dataset.setClearance=String(clearance);
  stage.dataset.setBounds=JSON.stringify(bounds);
- stage.dataset.setFacing=String(fan.every(o=>Math.abs(o.spin.rotation.x+.23)<1e-8&&Math.abs(o.spin.rotation.y+.42)<1e-8&&Math.abs(o.spin.rotation.z+.20)<1e-8));
+ stage.dataset.setFacing=String(fan.every(o=>Math.abs(o.spin.rotation.y)<1.1&&Math.abs(o.spin.rotation.x)<.8));
+ stage.dataset.setOrbit=String(fan.every(o=>Math.abs(o.root.position.distanceTo(center)-radius)<.0001&&Math.abs(o.root.position.clone().sub(center).dot(railNormal))<.0001));
  stage.dataset.setCount=String(fan.length);stage.dataset.setIntact=String(fan.every(o=>o.layers.every(l=>l.position.lengthSq()<1e-12)));
  stage.dataset.setProgress=String(Math.round(q*1000));
+ // One warm softbox direction follows the arc, producing genuine inter-object shadows.
+ const shadowMode=q>.035;keyLight.castShadow=shadowMode;keyLight.position.set(shadowMode?-40:-35,shadowMode?21:45,shadowMode?24:45);
 }
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.fov=w<700?48:37;cam.updateProjectionMatrix();$('labels').setAttribute('viewBox','0 0 '+w+' '+h);dirty=true}
 addEventListener('resize',resize);resize();
@@ -207,6 +223,6 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden)return;if((r
 
 labels(q>0?0:exp);renderer.render(scene,cam);stage.dataset.renderedProgress=String(Math.round(p*1000));stage.dataset.visibleDecor=others.map((o,i)=>o.root.visible?i:null).filter(i=>i!==null).join(',');stage.dataset.motion=JSON.stringify({p,exp,scale:hero.root.scale.x,y:hero.root.position.y,decor:others.map(o=>o.root.visible?o.root.scale.x:0)});}
 renderer.render(scene,cam);
-status.textContent='';document.documentElement.dataset.renderer='webgl';document.documentElement.dataset.build='material-05-real-deboss-fixed-fan';sync();requestAnimationFrame(frame);
+status.textContent='';document.documentElement.dataset.renderer='webgl';document.documentElement.dataset.build='material-06-shared-orbit';sync();requestAnimationFrame(frame);
 }catch(e){console.error(e);document.documentElement.dataset.renderer='fallback';status.textContent='3D unavailable on this browser. Artwork preview shown.';$('fallback').style.opacity=1;view.style.display='none'}
 </script></body></html>
