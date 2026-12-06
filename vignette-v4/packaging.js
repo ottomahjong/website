@@ -78,7 +78,7 @@ export async function makePackaging({THREE,studio,hero,face,geos,art,markImage,s
   const suit=n=>Array.from({length:36},(_,i)=>String(Math.floor(i/4)+1)+n).concat([null,null,null,null]);
   // Exact artwork allocation within the four bundles is not yet a manufacturing manifest.
   const mixed=['NorthWind','EastWind','SouthWind','WestWind','RedDragon','GreenDragon','SoapDragon'].flatMap(n=>Array(4).fill(n)).concat(['Flower1','Flower2','Flower3','Flower4','Joker1','Joker2','Joker3','Joker4',null,null,null,null]);
-  const packs=[suit('Crak'),suit('Bam'),suit('Dot'),mixed];
+  const packs=[suit('Bam'),suit('Crak'),mixed,suit('Dot')];
   const unique=[...new Set(packs.flat())];await Promise.all(unique.map(paint));
   const film=new THREE.MeshPhysicalMaterial({color:'#ffffff',transparent:true,opacity:.075,roughness:.19,metalness:0,depthWrite:false,clearcoat:.65});materials.push(film);
   const bronze=base[2].children[1];
@@ -98,9 +98,10 @@ export async function makePackaging({THREE,studio,hero,face,geos,art,markImage,s
   }
   if(covered){
    const tray=new THREE.Group();tray.position.z=f;rig.add(tray);
-   const tw=fit.trayW,th=fit.trayH,td=fit.trayDepth,edge=10,baseDepth=2.5;
+   const tw=fit.trayW,th=fit.trayH,td=fit.trayDepth,baseDepth=2.5;
    board(tray,tw,th,baseDepth,0,0,baseDepth/2,paper);
-   const wells=[{x:-67,y:37,w:208,h:146,depth:12},{x:109,y:57,w:124.5,h:104,depth:25},{x:109,y:-43,w:124.5,h:88,depth:5},{x:0,y:-94,w:342.5,h:30,depth:8}];
+   const wells=[{x:-67,y:37,w:208,h:146,depth:12},{x:109,y:57,w:124.5,h:104,depth:25},{x:109,y:-38,w:124.5,h:78,depth:5},{x:0,y:-94,w:342.5,h:30,depth:8}];
+   for(let i=0;i<wells.length;i++){const a=wells[i];if(Math.abs(a.x)+a.w/2>tw/2||Math.abs(a.y)+a.h/2>th/2)throw Error('Accessory well outside tray');for(const b of wells.slice(i+1)){if(Math.abs(a.x-b.x)<(a.w+b.w)/2&&Math.abs(a.y-b.y)<(a.h+b.h)/2)throw Error('Intersecting accessory wells')}}
    const outline=new THREE.Shape();outline.moveTo(-tw/2,-th/2);outline.lineTo(tw/2,-th/2);outline.lineTo(tw/2,th/2);outline.lineTo(-tw/2,th/2);outline.closePath();
    for(const v of wells){const a=v.x-v.w/2,b=v.x+v.w/2,c=v.y-v.h/2,d=v.y+v.h/2;outline.holes.push(new THREE.Path([new THREE.Vector2(a,c),new THREE.Vector2(a,d),new THREE.Vector2(b,d),new THREE.Vector2(b,c),new THREE.Vector2(a,c)]))}
    const g=new THREE.ExtrudeGeometry(outline,{depth:td-baseDepth,bevelEnabled:false});owned.push(g);const foamMesh=new THREE.Mesh(g,foam);foamMesh.position.z=baseDepth;foamMesh.castShadow=foamMesh.receiveShadow=true;tray.add(foamMesh);
@@ -111,9 +112,13 @@ export async function makePackaging({THREE,studio,hero,face,geos,art,markImage,s
    const sleeveMap=new THREE.CanvasTexture(sleeveCanvas);sleeveMap.colorSpace=THREE.SRGBColorSpace;owned.push(sleeveMap);const sleeveMat=paper.clone();sleeveMat.color.set('#ffffff');sleeveMat.map=sleeveMap;materials.push(sleeveMat);
    board(tray,190,138,4.5,-67,37,25.25,[paper,paper,paper,paper,sleeveMat,paper]);
    // Pouch placeholder is a softly rounded envelope within the approved loaded-pouch limit.
-   const pg=new THREE.SphereGeometry(1,40,24);owned.push(pg);const pouch=new THREE.Mesh(pg,cloth);pouch.scale.set(55,46,11.5);pouch.position.set(109,57,16.5);pouch.castShadow=pouch.receiveShadow=true;tray.add(pouch);
-   for(let i=0;i<3;i++){const cg=new THREE.CylinderGeometry(15,15,3,48);owned.push(cg);const coin=new THREE.Mesh(cg,metal);coin.rotation.x=Math.PI/2;coin.position.set(70+39*i,-28,26.5);coin.castShadow=coin.receiveShadow=true;tray.add(coin)}
-   board(tray,22.225,31.75,3,109,-68,26.5,metal);
+   const pg=new THREE.SphereGeometry(1,48,32);const pa=pg.attributes.position;for(let i=0;i<pa.count;i++){let x=pa.getX(i),y=pa.getY(i),zz=pa.getZ(i);const gather=Math.max(0,(y-.45)/.55);const fold=1+.035*Math.cos(12*Math.atan2(zz,x))*(.5+gather);pa.setXYZ(i,x*fold*(1-.38*gather),y,zz*fold*(1-.25*gather))}pg.computeVertexNormals();owned.push(pg);const pouch=new THREE.Mesh(pg,cloth);pouch.scale.set(53,44,11);pouch.position.set(109,57,16);pouch.castShadow=pouch.receiveShadow=true;tray.add(pouch);
+   const cord=new THREE.MeshStandardMaterial({color:'#273149',roughness:.84});materials.push(cord);
+   for(const sign of [-1,1]){const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(109+sign*15,91,23),new THREE.Vector3(109+sign*35,96,21),new THREE.Vector3(109+sign*54,75,15),new THREE.Vector3(109+sign*50,58,11)]);const cg=new THREE.TubeGeometry(curve,24,1.5,8,false);owned.push(cg);const mesh=new THREE.Mesh(cg,cord);mesh.castShadow=true;tray.add(mesh)}
+   for(let i=0;i<3;i++){const cg=new THREE.CylinderGeometry(15,15,3,48);owned.push(cg);const coin=new THREE.Mesh(cg,metal);coin.rotation.x=Math.PI/2;coin.position.set(70+39*i,-24,26.5);coin.castShadow=coin.receiveShadow=true;tray.add(coin)}
+   // A provisional engraved coil on both sides of the collectible metal tile.
+   function coilMaterial(reverse){const c=document.createElement('canvas');c.width=256;c.height=366;const cx=c.getContext('2d');cx.fillStyle='#c8c8c8';cx.fillRect(0,0,256,366);cx.strokeStyle='#444444';cx.lineWidth=5;cx.lineCap='round';cx.beginPath();for(let i=0;i<=280;i++){const a=i/280*Math.PI*6,r=4+i/280*82,x=128+Math.cos(reverse?-a:a)*r,y=(reverse?150:183)+Math.sin(reverse?-a:a)*r;if(i===0)cx.moveTo(x,y);else cx.lineTo(x,y)}cx.stroke();if(reverse){cx.font='29px Georgia';cx.fillStyle='#444444';cx.textAlign='center';cx.fillText('Vignette',128,304)}const tex=new THREE.CanvasTexture(c);owned.push(tex);const mat=metal.clone();mat.bumpMap=tex;mat.bumpScale=.25;materials.push(mat);return mat}
+   board(tray,22.225,31.75,3,109,-60,26.5,[metal,metal,metal,metal,coilMaterial(false),coilMaterial(true)]);
    for(let i=0;i<2;i++)board(tray,320,22,3,0,-94,23.5+3*i,wood);
   }
  }
