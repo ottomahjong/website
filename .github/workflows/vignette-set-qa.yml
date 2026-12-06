@@ -1,0 +1,100 @@
+name: Vignette V4 hero and Set QA
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/otto-tile-studio-aEiRd]
+    paths: ['vignette-v4/**', '.github/workflows/vignette-set-qa.yml']
+permissions:
+  contents: read
+concurrency:
+  group: vignette-v4-qa
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: phone
+            width: 390
+            height: 844
+          - name: compact
+            width: 360
+            height: 640
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser dependencies
+        run: |
+          npm install --no-save three@0.160.1 gsap@3.12.5 playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Verify and capture hero and Set
+        env:
+          VIEWPORT: ${{ matrix.name }}
+          WIDTH: ${{ matrix.width }}
+          HEIGHT: ${{ matrix.height }}
+        run: |
+          mkdir -p qa
+          python3 -m http.server 8000 >/tmp/otto-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+          const name=process.env.VIEWPORT,width=+process.env.WIDTH,height=+process.env.HEIGHT;
+          const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox']});
+          const result={name,width,height,errors:[],consoleErrors:[],hero:[],set:[]};
+          try{
+            const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+            page.on('pageerror',e=>result.errors.push(e.message));
+            page.on('console',m=>{if(m.type()==='error')result.consoleErrors.push(m.text())});
+            await page.route('https://cdn.jsdelivr.net/npm/**',async route=>{
+              const path=new URL(route.request().url()).pathname;
+              const local=path.replace('/npm/three@0.160.1/','/node_modules/three/').replace('/npm/gsap@3.12.5/','/node_modules/gsap/');
+              if(local.startsWith('/node_modules/')) {
+                const response=await page.request.get('http://127.0.0.1:8000'+local);
+                await route.fulfill({response,headers:{...response.headers(),'access-control-allow-origin':'*'}});
+              }else await route.continue();
+            });
+            await page.goto('http://127.0.0.1:8000/vignette-v4/',{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>document.documentElement.dataset.renderer,null,{timeout:90000});
+            result.renderer=await page.locator('html').getAttribute('data-renderer');
+            if(result.renderer!=='webgl')throw Error('WebGL unavailable');
+            const heroSeek=async p=>{
+              await page.locator('#progress').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},p);
+              await page.waitForFunction(v=>Math.abs(Number(document.getElementById('stage').dataset.renderedProgress)-v)<5&&Number(document.getElementById('stage').dataset.setProgress)<5,p,{timeout:60000});
+            };
+            for(const p of [0,500,1000]){
+              await heroSeek(p);
+              await page.screenshot({path:'qa/'+name+'-hero-'+p+'.png',timeout:60000});
+              result.hero.push(await page.evaluate(()=>({p:+document.querySelector('#stage').dataset.renderedProgress,mode:document.querySelector('#stage').dataset.mode,decor:document.querySelector('#stage').dataset.visibleDecor,labels:document.querySelectorAll('#labels text').length})));
+            }
+            await page.waitForFunction(()=>['true','error'].includes(document.getElementById('stage').dataset.setReady),null,{timeout:90000});
+            if(await page.locator('#stage').getAttribute('data-set-ready')!=='true')throw Error('Set failed to load approved artwork');
+            result.families=JSON.parse(await page.locator('#stage').getAttribute('data-set-families'));
+            const setSeek=async q=>{
+              await page.evaluate(q=>{const st=document.querySelector('#stage'),story=document.querySelector('#story'),h=st.offsetHeight,hero=h*2.8,len=story.offsetHeight-h-hero;window.scrollTo(0,story.offsetTop+hero+len*q)},q);
+              await page.waitForFunction(v=>Math.abs(Number(document.getElementById('stage').dataset.setProgress)-v*1000)<6,q,{timeout:60000});
+            };
+            for(const q of [.22,.42,.62,.82,.98]){
+              await setSeek(q);
+              await page.screenshot({path:'qa/'+name+'-set-'+Math.round(q*100)+'.png',timeout:60000});
+              result.set.push(await page.evaluate(()=>({q:+document.querySelector('#stage').dataset.setProgress,count:+document.querySelector('#stage').dataset.setCount,intact:document.querySelector('#stage').dataset.setIntact==='true',mode:document.querySelector('#stage').dataset.mode,controlsHidden:document.querySelector('footer').inert,overflow:document.documentElement.scrollWidth>innerWidth})));
+            }
+            await setSeek(.42);
+            result.stable=JSON.stringify(result.families)===await page.locator('#stage').getAttribute('data-set-families');
+            await page.evaluate(()=>window.scrollTo(0,0));await page.waitForFunction(()=>document.querySelector('#stage').dataset.mode==='hero'&&Number(document.querySelector('#stage').dataset.setProgress)<5,null,{timeout:60000});
+            result.reverseScroll=true;
+            result.passed=result.renderer==='webgl'&&result.hero.length===3&&result.hero.every(r=>r.mode==='hero'&&!r.decor)&&result.hero[1].labels===6&&result.families.length===8&&result.families.map(f=>f.family).join(',')==='Flower,Wind,Crak,Bam,Dot,Dragon,Soap,Joker'&&result.families.find(f=>f.family==='Soap')?.name==='SoapDragon'&&result.set.length===5&&result.set.every(r=>r.count===8&&r.intact&&r.controlsHidden&&!r.overflow&&r.mode==='set')&&result.stable&&result.reverseScroll&&!result.errors.length&&!result.consoleErrors.length;
+          }catch(e){result.error=String(e);result.passed=false}
+          finally{await browser.close();await fs.writeFile('qa/results.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2))}
+          if(!result.passed)process.exitCode=1;
+          JS
+      - name: Save visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vignette-v4-${{ matrix.name }}
+          path: qa/
