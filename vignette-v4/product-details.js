@@ -65,6 +65,7 @@ export function installProductDetails(ctx){
    const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;let lo=255,hi=0;
    for(let i=0;i<pixels.length;i+=4*113){const l=(pixels[i]+pixels[i+1]+pixels[i+2])/3;lo=Math.min(lo,l);hi=Math.max(hi,l)}
    if(hi-lo<12)throw Error('Product image lacks usable contrast');
+   if(packageModel)canvas.dataset.packagingFit=JSON.stringify(packageModel.fit);
    canvas.dataset.contrast=String(Math.round(hi-lo));canvas.dataset.rendered='true';
   }finally{
    cutLightDirection.copy(savedDirection);cutSpotPosition.copy(savedSpot);cutSpotMix.value=savedMix;setWashMix.value=savedWash;
