@@ -1,12 +1,15 @@
 // Packaging geometry is a provisional fit study, in millimetres.
 // The approved tile mesh and original logo are supplied by the existing scene.
-export const fit={tileW:22.225,tileH:31.75,tileT:14,cols:7,rows:6,gap:.35,clearance:.8,wall:3,margin:9,divider:12,foamTop:32.5,wallTop:39};
+export const fit={tileW:22.225,tileH:31.75,tileT:14,cols:7,rows:6,gap:.35,clearance:.8,wall:3,marginX:15,marginY:24,divider:16,notchRadius:12.5,foamTop:32.5,wallTop:39};
 fit.wellW=fit.cols*fit.tileW+(fit.cols-1)*fit.gap+2*fit.clearance;
 fit.wellH=fit.rows*fit.tileH+(fit.rows-1)*fit.gap+2*fit.clearance;
-fit.innerW=2*fit.wellW+2*fit.margin+fit.divider;
-fit.innerH=fit.wellH+2*fit.margin;
+fit.innerW=2*fit.wellW+2*fit.marginX+fit.divider;
+fit.innerH=fit.wellH+2*fit.marginY;
 fit.width=fit.innerW+2*fit.wall;fit.height=fit.innerH+2*fit.wall;
 fit.capacity=2*fit.cols*fit.rows*2;
+fit.notchDiameter=2*fit.notchRadius;
+fit.remainingFoam=fit.marginY-fit.notchRadius;
+if(fit.remainingFoam<10||fit.notchDiameter>=fit.wellW)throw Error('Insufficient foam around finger-access cuts');
 Object.freeze(fit);
 export async function makePackaging({THREE,studio,hero,face,geos,getFan,markImage,shot}){
  const {width:w,height:h,wall:t,wallTop:z,foamTop:f,innerW:iw,innerH:ih,wellW:ww,wellH:wh}=fit;
@@ -30,8 +33,8 @@ export async function makePackaging({THREE,studio,hero,face,geos,getFan,markImag
  const shape=new THREE.Shape();shape.moveTo(-iw/2,-ih/2);shape.lineTo(iw/2,-ih/2);shape.lineTo(iw/2,ih/2);shape.lineTo(-iw/2,ih/2);shape.closePath();
  const centers=[-(ww+fit.divider)/2,(ww+fit.divider)/2];
  for(const x of centers){
-  const a=x-ww/2,b=x+ww/2,y=-wh/2,k=wh/2,r=6;
-  const hole=new THREE.Path();hole.moveTo(a,y);hole.lineTo(x-r,y);hole.absarc(x,y,r,Math.PI,2*Math.PI,false);hole.lineTo(b,y);hole.lineTo(b,k);hole.lineTo(a,k);hole.closePath();shape.holes.push(hole);
+  const a=x-ww/2,b=x+ww/2,y=-wh/2,k=wh/2,r=fit.notchRadius;
+  const hole=new THREE.Path();hole.moveTo(a,y);hole.lineTo(x-r,y);hole.absarc(x,y,r,Math.PI,2*Math.PI,false);hole.lineTo(b,y);hole.lineTo(b,k);hole.lineTo(x+r,k);hole.absarc(x,k,r,0,Math.PI,false);hole.lineTo(a,k);hole.closePath();shape.holes.push(hole);
  }
  const fg=new THREE.ExtrudeGeometry(shape,{depth:f-t,bevelEnabled:false,curveSegments:16});owned.push(fg);const fm=new THREE.Mesh(fg,foam);fm.position.z=t;fm.castShadow=fm.receiveShadow=true;rig.add(fm);
  // Thin base liner supports the bottom layer. The lid is hinged at the rear.
@@ -87,5 +90,5 @@ export async function makePackaging({THREE,studio,hero,face,geos,getFan,markImag
    board(rig,cw,ch,cd,centers[0],0,f+cd/2,[cardstock,cardstock,cardstock,cardstock,card,cardstock]);
   }
  }
- return {rig,closed,dispose:()=>{owned.forEach(x=>x.dispose());materials.forEach(x=>x.dispose())}};
+ return {rig,closed,fit,dispose:()=>{owned.forEach(x=>x.dispose());materials.forEach(x=>x.dispose())}};
 }
