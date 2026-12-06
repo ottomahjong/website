@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vignette | Otto Mahjong — Hero + The Set | Continuous orbit</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vignette | Otto Mahjong — Vignette product experience</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c101a;color:#f5eddf;font-family:Jost,Arial,sans-serif}button,select,input{font:inherit;color:inherit}button,select{border:1px solid #b18d7559;background:#141923;padding:9px 13px;border-radius:0;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #d5a896;outline-offset:3px}#story{height:380svh}#stage{height:100svh;position:sticky;top:0;overflow:hidden;background:radial-gradient(ellipse at 60% 35%,#373033 0,#181b28 41%,#090d16 85%)}#stage:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(120deg,#c6a27c07 0px,#c6a27c07 1px,transparent 1px,transparent 4px);pointer-events:none}#view{position:absolute;inset:0;touch-action:pan-y;cursor:grab}#view:active{cursor:grabbing}#view canvas{width:100%;height:100%;display:block;touch-action:pan-y}header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:28px 5%;z-index:3;pointer-events:none}#logo{width:146px;height:50px;object-fit:contain;object-position:left center}header span{font-size:11px;letter-spacing:.16em;color:#d5a896}.copy{position:absolute;left:5%;top:26%;width:30%;pointer-events:none;z-index:2}.kicker{font-size:11px;letter-spacing:.16em;color:#d5a896;margin:0 0 16px}h1{font:400 clamp(46px,7vw,104px)/.95 Jost,sans-serif;letter-spacing:-.045em;margin:0 0 14px}#sub{font:italic 400 clamp(24px,3.1vw,42px)/1.12 'Cormorant Garamond',Georgia,serif;color:#e9d8c4;margin:0}#desc{font:400 16px/1.5 'Cormorant Garamond',Georgia,serif;max-width:240px;color:#c8b9ab;margin:24px 0 0}.rule{width:42px;height:1px;background:#af6b4f;margin-top:24px}#labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}#labels path{fill:none;stroke:#c5ac95;stroke-width:.8}#labels circle{fill:#d5a896}#labels text{font-family:Jost,Arial,sans-serif;font-size:12px;fill:#f5eddf}#labels .detail{font-size:10px;fill:#cfb7a3}footer{position:absolute;bottom:0;left:5%;right:5%;z-index:3;padding-bottom:20px}.spec{display:flex;gap:15px;flex-wrap:wrap;border-bottom:1px solid #b694743d;padding-bottom:12px;font-size:12px;color:#d7c8b7}.spec span b{font-weight:500;color:#f5eddf}.controls{display:flex;align-items:center;gap:12px;padding-top:12px;flex-wrap:wrap;font-size:12px}.controls input{accent-color:#af6b4f;flex:1;min-width:60px}.controls label{color:#d5a896}.controls select{max-width:140px}#status{position:absolute;top:90px;right:5%;font-size:12px;color:#d5a896;z-index:4;max-width:220px;text-align:right}#fallback{position:absolute;inset:20% 20% 25%;display:grid;place-items:center;pointer-events:none;opacity:0}#fallback img{max-height:100%;max-width:65%;background:#f5eddf;border-radius:8%;padding:20px;box-shadow:6px 6px 0 #1a2137,12px 12px 0 #af6b4f,0 0 70px #c28c5d40}#end{padding:70px 6%;background:#f5eddf;color:#1a2137}#end h2{font-size:42px;font-weight:400;margin:0 0 15px}#end p{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;margin:0;max-width:650px}@media(max-width:700px){header{padding:18px 5%}#logo{width:104px;height:38px}.copy{top:12%;width:90%}h1{font-size:48px}#sub{font-size:25px}#desc,.rule{display:none}footer{padding-bottom:12px}.spec{gap:6px 13px;font-size:10px}.controls{gap:7px;font-size:11px}.controls select{max-width:104px}button,select{padding:8px}#status{top:65px;font-size:10px}#labels text{font-size:10px}#labels .detail{font-size:9px}}@media(prefers-reduced-motion:reduce){#story{height:240svh}}
@@ -42,10 +42,56 @@
 /* Let the section's native sticky boundary release only after the orbit has cleared. */
 #story{height:610svh} @media(prefers-reduced-motion:reduce){#story{height:390svh}}
 #end{min-height:100svh}
+/* Product story: normal-flow editorial photographs from the same real-time tile meshes. */
+#end{padding:clamp(48px,8vw,112px) 6%;min-height:0;background:#f5eddf;color:#1a2137}
+.product-story{max-width:1440px;margin:auto}
+.product-story h2{font:400 clamp(40px,6vw,84px)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em;margin:0}
+.product-story .intro{font:400 clamp(22px,2.5vw,32px)/1.35 'Cormorant Garamond',Georgia,serif;max-width:670px;margin:20px 0 42px}
+.detail-number{font:500 13px/1.3 Jost,Arial,sans-serif;color:#694131;letter-spacing:.12em;margin:0 0 18px}
+.detail-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}
+.detail-gallery figure,.system-shot{margin:0;min-width:0}
+.detail-gallery figure:first-child{grid-column:1/-1}
+.product-shot{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#d9c8af;object-fit:contain}
+.detail-gallery figure:first-child .product-shot{aspect-ratio:16/10}
+.product-story figcaption{padding-top:16px;display:grid;gap:4px}
+.product-story figcaption strong{font-weight:500;font-size:20px}
+.product-story figcaption span{font:400 20px/1.35 'Cormorant Garamond',Georgia,serif;max-width:480px}
+#system{padding:clamp(52px,9vw,128px) 6%;background:#322b26;color:#f5eddf}
+#system .detail-number{color:#d5a896}
+#system .product-shot{background:#4a382b;aspect-ratio:4/3}
+.product-specs{margin:32px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #d5a89655}
+.product-specs div{padding:18px 8px 0 0}
+.product-specs dt{font-size:13px;color:#d5a896}
+.product-specs dd{font:400 clamp(22px,3vw,36px)/1.2 'Cormorant Garamond',Georgia,serif;margin:6px 0 0}
+@media(max-width:700px){
+ #set-copy{top:71%}
+ .detail-gallery{display:block}
+ .detail-gallery figure{margin-bottom:36px}
+ .detail-gallery figure:last-child{margin-bottom:0}
+ .detail-gallery figure:first-child .product-shot{aspect-ratio:4/3}
+ .product-story .intro{margin-bottom:28px}
+ .product-specs{grid-template-columns:1fr 1fr}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-</head><body><main><section id="story"><div id="stage"><div id="view" aria-label="Interactive three-dimensional mahjong tile. Drag to rotate."></div><div id="fallback"><img id="flat" alt="Original tile artwork"></div><header><img id="logo" alt="Otto Mahjong"><span>VIGNETTE / 01</span></header><div class="copy"><p class="kicker" id="chapter">01 / FORM</p><h1 id="heading">Vignette.</h1><p id="sub">The art of gathering.</p><div class="rule"></div><p id="desc">A design-forward American Mahjong set. Objects designed together, as one system.</p></div><div id="set-copy" aria-hidden="true"><p class="kicker">02 / THE SET</p><h2>The Set.</h2><p>A language of play.</p></div><svg id="labels" aria-hidden="true"></svg><div id="status" role="status">Loading 3D scene…</div><footer><div class="spec"><span>W <b>22.225 mm</b></span><span>H <b>31.75 mm</b></span><span>T <b>14 mm</b></span><span>R <b>2 mm</b></span><span>3 × 4.667 mm</span></div><div class="controls"><button id="tools" aria-expanded="false" aria-controls="reset flip choice">Tile controls</button><button id="reset">Reset view</button><button id="flip">Flip</button><select id="choice" aria-label="Tile artwork"><option value="Joker1">Joker</option><option value="NorthWind">North</option><option value="RedDragon">Red dragon</option><option value="GreenDragon">Green dragon</option><option value="SoapDragon">Soap</option></select><label for="progress">Explore</label><input type="range" id="progress" min="0" max="1000" value="0" aria-label="Scroll sequence"></div></footer></div></section><section id="end"><h2>Designed as one.</h2><p>Ivory, midnight navy and warm clear acrylic with a bronze underlay. Three equal layers, one continuous form.</p></section></main>
+</head><body><main><section id="story"><div id="stage"><div id="view" aria-label="Interactive three-dimensional mahjong tile. Drag to rotate."></div><div id="fallback"><img id="flat" alt="Original tile artwork"></div><header><img id="logo" alt="Otto Mahjong"><span>VIGNETTE / 01</span></header><div class="copy"><p class="kicker" id="chapter">01 / FORM</p><h1 id="heading">Vignette.</h1><p id="sub">The art of gathering.</p><div class="rule"></div><p id="desc">A design-forward American Mahjong set. Objects designed together, as one system.</p></div><div id="set-copy" aria-hidden="true"><p class="kicker">02 / THE SET</p><h2>The Set.</h2><p>A language of play.</p></div><svg id="labels" aria-hidden="true"></svg><div id="status" role="status">Loading 3D scene…</div><footer><div class="spec"><span>W <b>22.225 mm</b></span><span>H <b>31.75 mm</b></span><span>T <b>14 mm</b></span><span>R <b>2 mm</b></span><span>3 × 4.667 mm</span></div><div class="controls"><button id="tools" aria-expanded="false" aria-controls="reset flip choice">Tile controls</button><button id="reset">Reset view</button><button id="flip">Flip</button><select id="choice" aria-label="Tile artwork"><option value="Joker1">Joker</option><option value="NorthWind">North</option><option value="RedDragon">Red dragon</option><option value="GreenDragon">Green dragon</option><option value="SoapDragon">Soap</option></select><label for="progress">Explore</label><input type="range" id="progress" min="0" max="1000" value="0" aria-label="Scroll sequence"></div></footer></div></section><section id="end" aria-labelledby="details-title"><div class="product-story">
+ <div class="detail-number">03 / The details</div>
+ <h2 id="details-title">Designed as one.</h2>
+ <p class="intro">Ivory, midnight navy and warm clear acrylic with a bronze underlay. Three equal layers, one continuous form.</p>
+ <div class="detail-gallery">
+  <figure><canvas class="product-shot" data-shot="engraving" width="960" height="600" role="img" aria-label="Close-up of Otto Joker artwork recessed into ivory acrylic">Engraved artwork with glossy paint infill.</canvas><figcaption><strong>Cut into the surface.</strong><span>Recessed artwork with glossy paint infill. Light catches the cut edges as the tile turns.</span></figcaption></figure>
+  <figure><canvas class="product-shot" data-shot="profile" width="800" height="600" role="img" aria-label="Three assembled Otto tiles showing their ivory, navy and clear acrylic layers">Three equal acrylic layers.</canvas><figcaption><strong>One continuous edge.</strong><span>Three equal layers, joined in a continuous profile with a 2 mm exterior bevel.</span></figcaption></figure>
+  <figure><canvas class="product-shot" data-shot="reverse" width="800" height="600" role="img" aria-label="Close-up of the blind-debossed Otto mark in warm clear acrylic">Blind-debossed Otto mark.</canvas><figcaption><strong>A signature in the material.</strong><span>The Otto mark is cut into the clear acrylic above the bronze underlay.</span></figcaption></figure>
+ </div>
+ </div></section>
+ <section id="system" aria-labelledby="system-title"><div class="product-story">
+ <div class="detail-number">04 / The system</div>
+ <h2 id="system-title">Distinct by design.</h2>
+ <p class="intro">Eight families of symbols, brought together in one consistent form.</p>
+ <figure class="system-shot"><canvas class="product-shot" data-shot="family" width="800" height="600" role="img" aria-label="Representative arrangement of eight Otto tile families">Flower, wind, crak, bam, dot, dragon, soap and joker.</canvas><figcaption><strong>The tile families.</strong><span>Flower, wind, crak, bam, dot, dragon, soap and joker.</span></figcaption></figure>
+ <dl class="product-specs"><div><dt>Width</dt><dd>22.225 mm</dd></div><div><dt>Height</dt><dd>31.75 mm</dd></div><div><dt>Thickness</dt><dd>14 mm</dd></div></dl>
+ </div></section></main>
 <script type="module">
 import {packed} from '../vignette/assets.js';
 const $=id=>document.getElementById(id),status=$('status'),view=$('view'),stage=$('stage'),story=$('story'),progress=$('progress'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -276,13 +322,18 @@ function placeSet(q,ww,hh,mobile){
  const join=smooth(0,.14,q),arrival=smooth(0,.115,q),u=Math.max(0,q-.035),ramp=.105,travel=u<ramp?u*u/(2*ramp):u-ramp/2,phase=.25+(6.35-.25)/(.965-ramp/2)*travel;
  const radius=ww*(mobile?2.20:1.40),interval=mobile?.145:.143;
  const baseScale=mobile?Math.min(.62,ww*.335/28,hh*.30/39):Math.min(.83,ww*.195/28,hh*.36/39);
- const center=new THREE.Vector3(0,hh*.15,4).addScaledVector(railE,-radius);
+ // Keep the entire visible mobile arc beneath the logo. Compact screens need a shallower diagonal.
+ const slope=stage.clientHeight/stage.clientWidth<1.95?.18:.26;
+ const D=mobile?new THREE.Vector3(.87,-slope,-.41).normalize():railD;
+ const E=mobile?new THREE.Vector3(slope,.87,0).normalize():railE;
+ const planeNormal=new THREE.Vector3().crossVectors(D,E).normalize();
+ const center=new THREE.Vector3(0,hh*(mobile?.10:.15),4).addScaledVector(E,-radius);
  const bounds=[],active=[];
  cam.updateMatrixWorld();
  const stream=fan.concat(repeatFan);const slotCount=stream.length;
  for(let i=0;i<stream.length;i++){
   const o=stream[i];const slot=i+Math.max(0,Math.ceil((phase-9-i)/slotCount))*slotCount;const theta=(slot-phase+(i===0?0:3.0*(1-arrival)))*interval;
-  const target=center.clone().addScaledVector(railD,radius*Math.sin(theta)).addScaledVector(railE,radius*Math.cos(theta));
+  const target=center.clone().addScaledVector(D,radius*Math.sin(theta)).addScaledVector(E,radius*Math.cos(theta));
   const targetQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.34+.13*theta,-.48+.28*theta,.15+.18*theta));
   if(i===0){if(q<=0)continue; o.root.position.lerp(target,join);o.root.scale.lerp(new THREE.Vector3(baseScale,baseScale,baseScale),join);o.spin.quaternion.slerp(targetQ,join)}else{o.root.position.copy(target);o.root.scale.setScalar(baseScale);o.spin.quaternion.copy(targetQ)}
   o.layers.forEach(l=>l.position.set(0,0,0));
@@ -308,9 +359,9 @@ function placeSet(q,ww,hh,mobile){
   clearance=Math.min(clearance,Math.abs(B.root.position.clone().sub(A.root.position).dot(n))-baseScale*T/2-extB);
  }
  stage.dataset.setGap=String(gap);stage.dataset.setOverlap=String(overlap);stage.dataset.setClearance=String(clearance);
- stage.dataset.setBounds=JSON.stringify(bounds);
+ stage.dataset.setBounds=JSON.stringify(bounds);stage.dataset.logoBottom=String(document.querySelector('#logo').getBoundingClientRect().bottom-stage.getBoundingClientRect().top);
  stage.dataset.setFacing=String(fan.every((o,i)=>(i===0&&join<1)||Math.abs(o.spin.rotation.y)<1.1&&Math.abs(o.spin.rotation.x)<.8));
- stage.dataset.setOrbit=String(fan.every((o,i)=>(i===0&&join<1)||Math.abs(o.root.position.distanceTo(center)-radius)<.0001&&Math.abs(o.root.position.clone().sub(center).dot(railNormal))<.0001));
+ stage.dataset.setOrbit=String(fan.every((o,i)=>(i===0&&join<1)||Math.abs(o.root.position.distanceTo(center)-radius)<.0001&&Math.abs(o.root.position.clone().sub(center).dot(planeNormal))<.0001));
  stage.dataset.leadIdentity=String(fan[0]===hero&&hero.root.uuid===leadUUID);stage.dataset.join=String(join);stage.dataset.arrival=String(arrival);stage.dataset.orbitPhase=String(phase);stage.dataset.leadScale=String(hero.root.scale.x);stage.dataset.leadVisible=String(hero.root.visible);stage.dataset.orbitCleared=String(bounds.length===0);stage.dataset.soapVisible=String(bounds.some(b=>b.familyIndex===7));stage.dataset.loopVisible=String(bounds.some(b=>b.slot>=8));stage.dataset.poolCount=String(stream.length);stage.dataset.release=String(q>=1);stage.dataset.orbitVisible=String(bounds.length);
  stage.dataset.setCount=String(fan.length);stage.dataset.setRecesses=JSON.stringify(fan.map(o=>o.front.geometry.userData.recess));stage.dataset.setIntact=String(fan.every(o=>o.layers.every(l=>l.position.lengthSq()<1e-12)));
  stage.dataset.setProgress=String(Math.round(q*1000));
@@ -326,6 +377,7 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden)return;if((r
 
 labels(q>0?0:exp);lightHero();renderer.render(scene,cam);stage.dataset.renderedProgress=String(Math.round(p*1000));stage.dataset.visibleDecor=others.map((o,i)=>o.root.visible?i:null).filter(i=>i!==null).join(',');stage.dataset.motion=JSON.stringify({p,exp,scale:hero.root.scale.x,y:hero.root.position.y,decor:others.map(o=>o.root.visible?o.root.scale.x:0)});}
 renderer.render(scene,cam);
-status.textContent='';document.documentElement.dataset.renderer='webgl';document.documentElement.dataset.build='material-14-diagonal-set-light';sync();requestAnimationFrame(frame);
+status.textContent='';document.documentElement.dataset.renderer='webgl';document.documentElement.dataset.build='material-15-product-story';sync();requestAnimationFrame(frame);
+import('./product-details.js').then(({installProductDetails})=>installProductDetails({THREE,renderer,scene,cam,hero,face,prepareSet,getFan:()=>fan,cutLightDirection,cutSpotPosition,cutSpotMix,setWashMix,markDirty:()=>{dirty=true}})).catch(e=>{console.error('Product detail rendering failed:',e);document.querySelectorAll('.product-shot').forEach(c=>c.dataset.rendered='error')});
 }catch(e){console.error(e);document.documentElement.dataset.renderer='fallback';status.textContent='3D unavailable on this browser. Artwork preview shown.';$('fallback').style.opacity=1;view.style.display='none'}
 </script></body></html>
