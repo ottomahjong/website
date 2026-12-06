@@ -28,6 +28,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Fetch pinned Unslop skill
+        uses: actions/checkout@v4
+        with:
+          repository: erkamyaman/unslop-anything
+          ref: d215579afbd14c100fc141a4fc18e7abf2278164
+          path: .qa-unslop
+          persist-credentials: false
+      - name: Scan Vignette source with Unslop
+        run: |
+          mkdir -p qa
+          set +e
+          node .qa-unslop/skills/unslop-anything/scripts/detect.js vignette-v4 --platform web --json > qa/unslop.json
+          code=$?
+          set -e
+          cat qa/unslop.json
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then exit "$code"; fi
       - name: Install browser dependencies
         run: |
           npm install --no-save three@0.160.1 gsap@3.12.5 playwright@1.57.0
