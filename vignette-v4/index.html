@@ -192,11 +192,11 @@ function cavityMaterial(m,profile,depth,side){
   const directChunk=THREE.ShaderChunk.lights_fragment_begin;
   const anchor='getDirectionalLightInfo( directionalLight, directLight );';
   if(!directChunk.includes(anchor))throw Error('Directional light shader hook unavailable');
-  shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',directChunk.replace(anchor,anchor+`\n    vec3 washDir=normalize((viewMatrix*vec4(uSetWashDir,0.0)).xyz);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',directChunk.replace(anchor,anchor+`\n    { vec3 washDir=normalize((viewMatrix*vec4(uSetWashDir,0.0)).xyz);
     float washMatch=step(0.9995,dot(directLight.direction,washDir));
     float diagonal=dot(vCutUV,vec2(0.56,0.44));
     float feather=mix(0.14,1.0,smoothstep(0.12,0.79,diagonal));
-    directLight.color*=mix(1.0,feather,washMatch*uSetWashMix);
+    directLight.color*=mix(1.0,feather,washMatch*uSetWashMix); }
   `));
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`vec2 cutVis=cutVisibility();
    // Local geometric visibility also attenuates transmitted radiance in the clear cap.
