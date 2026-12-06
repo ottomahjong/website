@@ -1,7 +1,7 @@
 import { makePackaging } from './packaging.js';
 // Product photography uses the approved live tile meshes, not generated imagery.
 export function installProductDetails(ctx){
- const {THREE,renderer,scene,cam,hero,face,prepareSet,getFan,geos,markImage,cutLightDirection,cutSpotPosition,cutSpotMix,setWashMix,markDirty}=ctx;
+ const {THREE,renderer,scene,cam,hero,face,prepareSet,getFan,geos,art,markImage,cutLightDirection,cutSpotPosition,cutSpotMix,setWashMix,markDirty}=ctx;
  const shots=[...document.querySelectorAll('.product-shot')];
  let queue=Promise.resolve();
  function cloneTile(original,front){
@@ -14,11 +14,11 @@ export function installProductDetails(ctx){
  }
  async function capture(canvas){
   const name=canvas.dataset.shot;
-  const packaging=name.startsWith('package-');if(name==='family'||packaging)await prepareSet();
+  const packaging=name.startsWith('package-');if(name==='family')await prepareSet();
   const joker=await face('Joker1');
   const studio=new THREE.Scene();studio.environment=scene.environment;
   const wood=name==='family',reverse=name==='reverse';
-  const surface=packaging?'#b9a58e':wood?'#594334':'#cbb89c';
+  const surface=packaging?'#25232b':wood?'#594334':'#cbb89c';
   studio.background=new THREE.Color(surface);
   const camera=new THREE.PerspectiveCamera(35,canvas.width/canvas.height,.1,450);
   const rig=new THREE.Group();studio.add(rig);
@@ -26,14 +26,14 @@ export function installProductDetails(ctx){
   let floorZ=-7,packageModel=null;
   if(name==='engraving'){
    add(hero,0,0,0,-.12,joker);
-   camera.position.set(15,-10,44);camera.lookAt(-1,1,4);camera.fov=36;
+   camera.position.set(17,-11,57);camera.lookAt(0,0,3);camera.fov=36;
   }else if(name==='profile'){
    add(hero,-2,1,-14,0,joker);add(hero,0,0,0,0,joker);add(hero,2,-1,14,0,joker);
    floorZ=-21;camera.position.set(60,-42,67);camera.lookAt(0,0,0);camera.fov=40;
   }else if(reverse){
    const tile=add(hero,0,0,0,-.12,joker);tile.rotation.y=Math.PI;camera.position.set(18,-12,47);camera.lookAt(0,0,4);camera.fov=35;
   }else if(packaging){
-   packageModel=await makePackaging({THREE,studio,hero,face,geos,getFan,markImage,shot:name});floorZ=0;camera.far=1800;
+   packageModel=await makePackaging({THREE,studio,hero,face,geos,getFan,art,markImage,shot:name});floorZ=0;camera.far=1800;
    if(packageModel.closed){camera.position.set(190,-340,440);camera.lookAt(0,0,20);camera.fov=36}else{camera.position.set(210,-480,475);camera.lookAt(0,26,86);camera.fov=38}
   }else{
    const fan=getFan();if(fan.length!==8)throw Error('Eight tile families are not available');
@@ -59,7 +59,7 @@ export function installProductDetails(ctx){
    renderer.setPixelRatio(1);renderer.setSize(canvas.width,canvas.height,false);
    const context=canvas.getContext('2d');const origin=key.position.clone(),delta=packaging?36:6;
    // Accumulate a small area-light sample set for soft penumbras; exact physical contacts are retained.
-   const offsets=[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]];
+   const offsets=packaging?[[0,0],[-1,-1],[1,1]]:[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]];
    for(let i=0;i<offsets.length;i++){const [x,y]=offsets[i];key.position.copy(origin).add(new THREE.Vector3(x*delta,y*delta,0));cutLightDirection.copy(key.position).normalize();renderer.render(studio,camera);context.globalAlpha=1/(i+1);context.drawImage(renderer.domElement,0,0,canvas.width,canvas.height)}context.globalAlpha=1;
    // A readback check records actual image contrast, not only a successful function call.
    const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;let lo=255,hi=0;
@@ -70,7 +70,7 @@ export function installProductDetails(ctx){
   }finally{
    cutLightDirection.copy(savedDirection);cutSpotPosition.copy(savedSpot);cutSpotMix.value=savedMix;setWashMix.value=savedWash;
    renderer.setPixelRatio(oldDpr);renderer.setSize(oldSize.x,oldSize.y,false);
-   renderer.render(scene,cam);markDirty();
+   if(document.querySelector('#stage').getBoundingClientRect().bottom>0)renderer.render(scene,cam);markDirty();
    ground.geometry.dispose();ground.material.dispose();key.shadow.map?.dispose();packageModel?.dispose();
   }
  }
