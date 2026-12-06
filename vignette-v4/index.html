@@ -72,6 +72,30 @@
  #end .intro,#system .intro{margin-bottom:28px}
  .product-specs{grid-template-columns:1fr 1fr}
 }
+
+#presentation,#gathering,#purchase,#questions,.site-footer{padding:clamp(48px,8vw,112px) 6%}
+#presentation{background:#f5eddf;color:#1a2137}
+#presentation .product-shot{background:#b9a58e}
+#presentation .detail-gallery figure:first-child{grid-column:1/-1}
+#gathering{background:#163224;color:#f5eddf}
+#gathering .detail-number,#purchase .detail-number{color:#d5a896}
+#gathering .intro{margin-bottom:0;max-width:540px}
+#purchase{background:#1a2137;color:#f5eddf}
+#purchase .intro{max-width:640px}
+#purchase .product-specs{grid-template-columns:repeat(3,minmax(0,1fr));max-width:800px}
+#questions{background:#f5eddf;color:#1a2137}
+#questions details{padding:20px 0;border-bottom:1px solid #1a213733;max-width:800px}
+#questions summary{font-size:20px;cursor:pointer}
+#questions details p{font:400 20px/1.4 'Cormorant Garamond',Georgia,serif;margin:12px 0 0}
+#questions summary:focus-visible,.site-footer a:focus-visible{outline:2px solid #af6b4f;outline-offset:4px}
+.site-footer{position:static;display:block;background:#111829;color:#f5eddf;opacity:1;pointer-events:auto}
+.site-footer .footer-layout{max-width:1440px;margin:auto;display:flex;justify-content:space-between;align-items:start;gap:24px;flex-wrap:wrap}
+.site-footer img{width:160px;height:auto;display:block;margin-bottom:20px}
+.site-footer p{font:italic 400 25px/1.2 'Cormorant Garamond',Georgia,serif;margin:0}
+.site-footer nav{display:flex;flex-wrap:wrap;gap:18px}
+.site-footer a{color:#f5eddf;text-decoration:none;border-bottom:1px solid #af6b4f;padding:8px 0}
+.concept-note{font-size:14px;line-height:1.5;max-width:680px;margin:20px 0 0;color:#694131}
+@media(max-width:700px){#purchase .product-specs{grid-template-columns:1fr 1fr}.site-footer .footer-layout{display:grid}.site-footer nav{gap:14px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
@@ -91,13 +115,43 @@
  <p class="intro">Eight families of symbols, brought together in one consistent form.</p>
  <figure class="system-shot"><canvas class="product-shot" data-shot="family" width="800" height="600" role="img" aria-label="Representative arrangement of eight Otto tile families">Flower, wind, crak, bam, dot, dragon, soap and joker.</canvas><figcaption><strong>The tile families.</strong><span>Flower, wind, crak, bam, dot, dragon, soap and joker.</span></figcaption></figure>
  <dl class="product-specs"><div><dt>Width</dt><dd>22.225 mm</dd></div><div><dt>Height</dt><dd>31.75 mm</dd></div><div><dt>Thickness</dt><dd>14 mm</dd></div></dl>
+ </div></section>
+<section id="presentation" aria-labelledby="presentation-title"><div class="product-story">
+ <p class="detail-number">05 / The presentation</p>
+ <h2 id="presentation-title">The first impression.</h2>
+ <p class="intro">Midnight navy, a quiet impression of the Otto mark, and a considered reveal.</p>
+ <div class="detail-gallery">
+  <figure><canvas class="product-shot" data-shot="package-closed" width="960" height="600" role="img" aria-label="Concept for a closed navy presentation box with blind Otto branding">Navy rigid presentation box.</canvas><figcaption><strong>Without ornament.</strong><span>A soft-touch matte wrap and blind branding.</span></figcaption></figure>
+  <figure><canvas class="product-shot" data-shot="package-covered" width="800" height="600" role="img" aria-label="Concept for a hinged navy box with a printed introduction card resting on the foam">A layered opening sequence.</canvas><figcaption><strong>The opening.</strong><span>A printed introduction above the collection.</span></figcaption></figure>
+  <figure><canvas class="product-shot" data-shot="package-open" width="800" height="600" role="img" aria-label="Concept for two fitted charcoal foam compartments holding Otto tiles">Fitted charcoal foam wells.</canvas><figcaption><strong>A place for every piece.</strong><span>Custom fitted charcoal foam, with finger-pull notches.</span></figcaption></figure>
+ </div>
+ <p class="concept-note">Packaging development study. Box dimensions, compartment arrangement and included accessories are not final.</p>
+ </div></section>
+ <section id="gathering" aria-labelledby="gathering-title"><div class="product-story">
+ <p class="detail-number">06 / The gathering</p>
+ <h2 id="gathering-title">The art of gathering.</h2>
+ <p class="intro">Four seats at a table. A familiar ritual, a different game every time. Vignette is designed for the moments in between the moves.</p>
+ </div></section>
+ <section id="purchase" aria-labelledby="purchase-title"><div class="product-story">
+ <p class="detail-number">07 / Vignette</p>
+ <h2 id="purchase-title">Made for the table.</h2>
+ <p class="intro">An American Mahjong set in ivory, midnight navy and warm clear acrylic.</p>
+ <dl class="product-specs"><div><dt>Width</dt><dd>22.225 mm</dd></div><div><dt>Height</dt><dd>31.75 mm</dd></div><div><dt>Thickness</dt><dd>14 mm</dd></div><div><dt>Corner radius</dt><dd>2 mm</dd></div><div><dt>Exterior bevel</dt><dd>2 mm</dd></div><div><dt>Layers</dt><dd>3 equal</dd></div></dl>
+ <p>Purchase information will be available when the listing is confirmed.</p>
+ </div></section>
+ <section id="questions" aria-labelledby="questions-title"><div class="product-story">
+ <p class="detail-number">08 / Product information</p><h2 id="questions-title">The details, answered.</h2>
+ <details><summary>What are the tiles made of?</summary><p>Three acrylic layers: ivory, midnight navy and warm clear acrylic with a thin bronze underlay.</p></details>
+ <details><summary>How is the artwork applied?</summary><p>The face artwork is engraved and paint-filled. The reverse carries the blind-debossed Otto mark.</p></details>
+ <details><summary>What are the tile dimensions?</summary><p>22.225 × 31.75 × 14 mm, with a 2 mm corner radius and exterior bevel.</p></details>
  </div></section></main>
+ <div class="site-footer" role="contentinfo"><div class="footer-layout"><div><img id="footer-logo" alt="Otto Mahjong"><p>One Table. Three Others.</p></div><nav aria-label="Footer navigation"><a href="#story">Vignette</a><a href="#end">Details</a><a href="#system">The set</a><a href="#presentation">Presentation</a><a href="#questions">Product information</a></nav></div></div>
 <script type="module">
 import {packed} from '../vignette/assets.js';
 const $=id=>document.getElementById(id),status=$('status'),view=$('view'),stage=$('stage'),story=$('story'),progress=$('progress'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let art;
 const uri=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
-try{const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));art=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());$('logo').src=uri(art.logo);$('flat').src=uri(art.Joker1);const ico=document.createElement('link');ico.rel='icon';ico.href=uri(art.mark);document.head.append(ico)}catch(e){status.textContent='Artwork could not load. '+e.message;throw e}
+try{const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));art=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());$('logo').src=uri(art.logo);$('footer-logo').src=uri(art.logo);$('flat').src=uri(art.Joker1);const ico=document.createElement('link');ico.rel='icon';ico.href=uri(art.mark);document.head.append(ico)}catch(e){status.textContent='Artwork could not load. '+e.message;throw e}
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 let p=0,q=0,yaw=0,pitch=0,dirty=true,drag=null,hero;
 function copy(){const k=p<.28?0:p<.78?1:2;const c=[['01 / FORM','Vignette.','The art of gathering.','A design-forward American Mahjong set. Objects designed together, as one system.'],['02 / MATERIAL','Three layers.','One continuous form.','Engraved ivory, midnight navy and warm clear acrylic.'],['03 / REVERSE','Together.','Designed as one.','A bronze underlay and a blind-debossed Otto mark.']][k];['chapter','heading','sub','desc'].forEach((id,i)=>{if($(id).textContent!==c[i])$(id).textContent=c[i]});progress.value=Math.round(p*1000);const reveal=smooth(.07,.18,q),exit=1-smooth(0,.10,q),setMode=q>.04;document.querySelector('.copy').style.opacity=exit;document.querySelector('footer').style.opacity=exit;document.querySelector('footer').inert=setMode;$('set-copy').style.opacity=reveal;$('set-copy').setAttribute('aria-hidden',String(!setMode));document.querySelector('.copy').setAttribute('aria-hidden',String(setMode));stage.dataset.mode=setMode?'set':'hero'}
@@ -377,7 +431,7 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden)return;if((r
 
 labels(q>0?0:exp);lightHero();renderer.render(scene,cam);stage.dataset.renderedProgress=String(Math.round(p*1000));stage.dataset.visibleDecor=others.map((o,i)=>o.root.visible?i:null).filter(i=>i!==null).join(',');stage.dataset.motion=JSON.stringify({p,exp,scale:hero.root.scale.x,y:hero.root.position.y,decor:others.map(o=>o.root.visible?o.root.scale.x:0)});}
 renderer.render(scene,cam);
-status.textContent='';document.documentElement.dataset.renderer='webgl';document.documentElement.dataset.build='material-15-product-story';sync();requestAnimationFrame(frame);
-import('./product-details.js').then(({installProductDetails})=>installProductDetails({THREE,renderer,scene,cam,hero,face,prepareSet,getFan:()=>fan,cutLightDirection,cutSpotPosition,cutSpotMix,setWashMix,markDirty:()=>{dirty=true}})).catch(e=>{console.error('Product detail rendering failed:',e);document.querySelectorAll('.product-shot').forEach(c=>c.dataset.rendered='error')});
+status.textContent='';document.documentElement.dataset.renderer='webgl';document.documentElement.dataset.build='material-16-packaging-candidate';sync();requestAnimationFrame(frame);
+import('./product-details.js').then(({installProductDetails})=>installProductDetails({THREE,renderer,scene,cam,hero,face,prepareSet,getFan:()=>fan,geos,markImage:markim,cutLightDirection,cutSpotPosition,cutSpotMix,setWashMix,markDirty:()=>{dirty=true}})).catch(e=>{console.error('Product detail rendering failed:',e);document.querySelectorAll('.product-shot').forEach(c=>c.dataset.rendered='error')});
 }catch(e){console.error(e);document.documentElement.dataset.renderer='fallback';status.textContent='3D unavailable on this browser. Artwork preview shown.';$('fallback').style.opacity=1;view.style.display='none'}
 </script></body></html>
