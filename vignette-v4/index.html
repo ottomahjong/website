@@ -81,12 +81,17 @@ const pmrem=new THREE.PMREMGenerator(renderer);const ew=512,eh=256,edata=new Flo
 for(let y=0;y<eh;y++)for(let x=0;x<ew;x++){const u=x/ew,v=y/eh,i=(y*ew+x)*4;const panel=(a,b,sx,sy)=>Math.exp(-Math.pow((u-a)/sx,4)-Math.pow((v-b)/sy,4));const k=panel(.23,.28,.075,.17)*3.6,f=panel(.69,.38,.040,.16)*.85,r=panel(.87,.48,.018,.25)*5.4,back=panel(.48,.36,.10,.19)*.8,strip=panel(.04,.53,.012,.30)*3.8;edata[i]=.028+k+f*.67+r+back+strip;edata[i+1]=.035+k*.85+f*.85+r*.61+back*.78+strip*.82;edata[i+2]=.055+k*.69+f+r*.34+back*.58+strip*.64;edata[i+3]=1}
 const env=new THREE.DataTexture(edata,ew,eh,THREE.RGBAFormat,THREE.FloatType);env.mapping=THREE.EquirectangularReflectionMapping;env.needsUpdate=true;scene.environment=pmrem.fromEquirectangular(env).texture;env.dispose();pmrem.dispose();
 function light(color,intensity,pos){const l=new THREE.DirectionalLight(color,intensity);l.position.set(...pos);scene.add(l);return l}
-const keyLight=light('#fff0d7',1.35,[-35,45,45]);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;keyLight.shadow.mapSize.set(1024,1024);Object.assign(keyLight.shadow.camera,{left:-56,right:56,top:56,bottom:-56,near:1,far:180});keyLight.shadow.camera.updateProjectionMatrix();keyLight.shadow.bias=-.0002;keyLight.shadow.normalBias=.035;keyLight.shadow.radius=2;const fillLight=light('#b2c6f5',.22,[40,10,30]);const rimLight=light('#ffb779',.85,[24,-20,-40]);light('#f9d3b0',.3,[-28,35,-40]);
+const keyLight=light('#fff0d7',1.35,[-35,45,45]);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;keyLight.shadow.mapSize.set(1024,1024);Object.assign(keyLight.shadow.camera,{left:-56,right:56,top:56,bottom:-56,near:1,far:180});keyLight.shadow.camera.updateProjectionMatrix();keyLight.shadow.bias=-.0002;keyLight.shadow.normalBias=.035;keyLight.shadow.radius=2;// Collection-only warm-white directional softbox. Keep the original shadow key.
+const setWash=light('#fff0d8',0,[48,34,43]);setWash.shadow.mapSize.set(1024,1024);
+Object.assign(setWash.shadow.camera,{left:-60,right:60,top:60,bottom:-60,near:1,far:200});
+setWash.shadow.camera.updateProjectionMatrix();setWash.shadow.bias=-.00018;setWash.shadow.normalBias=.018;setWash.shadow.radius=2;
+const setWashDirection=new THREE.Vector3(48,34,43).normalize(),setWashMix={value:0};
+const fillLight=light('#b2c6f5',.22,[40,10,30]);const rimLight=light('#ffb779',.85,[24,-20,-40]);light('#f9d3b0',.3,[-28,35,-40]);
 // Feathered local key creates a brighter upper-left shoulder without lifting the background or black paint.
 const cornerKey=new THREE.SpotLight('#fff5e6',0,0,.36,.85,2);cornerKey.position.set(-24,32,35);scene.add(cornerKey,cornerKey.target);
 // Tight grazing shadow camera resolves the actual recessed edges on the hero.
 cornerKey.shadow.mapSize.set(2048,2048);cornerKey.shadow.camera.near=12;cornerKey.shadow.camera.far=105;cornerKey.shadow.bias=-.000025;cornerKey.shadow.normalBias=.003;cornerKey.shadow.radius=1;
-function lightHero(){const collection=smooth(0,.20,q),reverse=smooth(.79,.98,p),front=(1-collection)*(1-reverse);keyLight.position.set(-40+66*front+5*(1-collection)*(1-front),21+24*(1-collection)-5*front,24+21*(1-collection)-12*front);keyLight.intensity=1.35+1.42*front;fillLight.intensity=.22-.10*front;rimLight.intensity=.85+1.80*front;rimLight.position.set(24+13*front,-20+28*front,-40-5*front);rimLight.color.set('#ffb779').lerp(new THREE.Color('#ffad64'),front);cornerKey.intensity=2200*front;cornerKey.castShadow=front>.02;cornerKey.position.copy(hero.root.position).add(new THREE.Vector3(19,23,29));cornerKey.target.position.copy(hero.root.position).add(new THREE.Vector3(4.5,6.5,3));cornerKey.target.updateMatrixWorld();cutLightDirection.copy(keyLight.position).sub(keyLight.target.position).normalize();cutSpotPosition.copy(cornerKey.position);cutSpotMix.value=.60*front;stage.dataset.lighting=JSON.stringify({key:keyLight.intensity,rim:rimLight.intensity,fill:fillLight.intensity,corner:cornerKey.intensity,cornerShadow:cornerKey.castShadow,keyX:keyLight.position.x,cornerX:cornerKey.position.x-hero.root.position.x,exposure:renderer.toneMappingExposure});}scene.add(new THREE.AmbientLight('#9aaac4',.055));
+function lightHero(){const collection=smooth(0,.20,q),reverse=smooth(.79,.98,p),front=(1-collection)*(1-reverse);keyLight.position.set(-40+66*front+5*(1-collection)*(1-front),21+24*(1-collection)-5*front,24+21*(1-collection)-12*front);keyLight.intensity=1.35+1.42*front;fillLight.intensity=.22-.10*front;rimLight.intensity=.85+1.80*front;rimLight.position.set(24+13*front,-20+28*front,-40-5*front);rimLight.color.set('#ffb779').lerp(new THREE.Color('#ffad64'),front);cornerKey.intensity=2200*front;cornerKey.castShadow=front>.02;cornerKey.position.copy(hero.root.position).add(new THREE.Vector3(19,23,29));cornerKey.target.position.copy(hero.root.position).add(new THREE.Vector3(4.5,6.5,3));cornerKey.target.updateMatrixWorld();setWashMix.value=collection;setWash.intensity=2.25*collection;setWash.castShadow=collection>.001;cutLightDirection.copy(keyLight.position).sub(keyLight.target.position).normalize().lerp(setWashDirection,.68*collection).normalize();cutSpotPosition.copy(cornerKey.position);cutSpotMix.value=.60*front;stage.dataset.lighting=JSON.stringify({key:keyLight.intensity,rim:rimLight.intensity,fill:fillLight.intensity,corner:cornerKey.intensity,cornerShadow:cornerKey.castShadow,keyX:keyLight.position.x,cornerX:cornerKey.position.x-hero.root.position.x,setWash:setWash.intensity,setWashShadow:setWash.castShadow,setWashMix:setWashMix.value,exposure:renderer.toneMappingExposure});}scene.add(new THREE.AmbientLight('#9aaac4',.055));
 const W=22.225,H=31.75,T=14,R=2,B=2,L=T/3;
 const ivory=new THREE.MeshPhysicalMaterial({color:'#f0e4cf',roughness:.24,clearcoat:.28,clearcoatRoughness:.20,specularIntensity:.55,envMapIntensity:.68,ior:1.49});
 const navy=new THREE.MeshPhysicalMaterial({color:'#171839',roughness:.21,clearcoat:.32,clearcoatRoughness:.17,specularIntensity:.48,envMapIntensity:.72,ior:1.49});
@@ -151,7 +156,7 @@ function cutProfile(source,w,h,channel,fillet,extract=null){
  cx.putImageData(out,0,0);return {data:out.data,texture:texture(c,false)};
 }
 function cavityMaterial(m,profile,depth,side){
- const uniforms={uCutHeight:{value:profile.texture},uCutDepth:{value:depth},uCutSide:{value:side},uCutLight:{value:cutLightDirection},uCutSpot:{value:cutSpotPosition},uCutSpotMix:cutSpotMix};
+ const uniforms={uCutHeight:{value:profile.texture},uCutDepth:{value:depth},uCutSide:{value:side},uCutLight:{value:cutLightDirection},uCutSpot:{value:cutSpotPosition},uCutSpotMix:cutSpotMix,uSetWashDir:{value:setWashDirection},uSetWashMix:setWashMix};
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,uniforms);
   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vCutUV; varying vec3 vCutLight; uniform vec3 uCutLight,uCutSpot; uniform float uCutSide,uCutSpotMix;');
@@ -162,7 +167,7 @@ function cavityMaterial(m,profile,depth,side){
    vCutLight=vec3(dot(ld,normalize(modelMatrix[0].xyz)),dot(ld,normalize(modelMatrix[1].xyz)),dot(ld,normalize(modelMatrix[2].xyz))*uCutSide);
   `);
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
-   varying vec2 vCutUV; varying vec3 vCutLight; uniform sampler2D uCutHeight; uniform float uCutDepth;
+   varying vec2 vCutUV; varying vec3 vCutLight; uniform sampler2D uCutHeight; uniform float uCutDepth; uniform vec3 uSetWashDir; uniform float uSetWashMix;
    vec2 cutVisibility(){
     vec2 field=texture2D(uCutHeight,vCutUV).rg;
     float d=field.r*uCutDepth,occ=0.0;
@@ -183,13 +188,23 @@ function cavityMaterial(m,profile,depth,side){
     return vec2(occ,field.g);
    }
   `);
+  // Feather only the added light, in face UV space; retain normal BRDF, shadow maps and recess occlusion.
+  const directChunk=THREE.ShaderChunk.lights_fragment_begin;
+  const anchor='getDirectionalLightInfo( directionalLight, directLight );';
+  if(!directChunk.includes(anchor))throw Error('Directional light shader hook unavailable');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',directChunk.replace(anchor,anchor+`\n    vec3 washDir=normalize((viewMatrix*vec4(uSetWashDir,0.0)).xyz);
+    float washMatch=step(0.9995,dot(directLight.direction,washDir));
+    float diagonal=dot(vCutUV,vec2(0.56,0.44));
+    float feather=mix(0.14,1.0,smoothstep(0.12,0.79,diagonal));
+    directLight.color*=mix(1.0,feather,washMatch*uSetWashMix);
+  `));
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`vec2 cutVis=cutVisibility();
    // Local geometric visibility also attenuates transmitted radiance in the clear cap.
    // This is a bounded real-time approximation of transport within a narrow groove.
    outgoingLight *= (1.0-0.62*cutVis.x)*(1.0-0.32*cutVis.y);
    #include <opaque_fragment>`);
  };
- m.customProgramCacheKey=()=> 'otto-cavity-visibility-v1';m.needsUpdate=true;
+ m.customProgramCacheKey=()=> 'otto-cavity-visibility-v2-set-wash';m.needsUpdate=true;
  m.userData.cavity={depth,side,samples:18};return m;
 }
 async function face(name,detail=1024){const key=name+'@'+detail;if(faceCache.has(key))return faceCache.get(key);const im=await imageOf(art[name]),src=document.createElement('canvas');src.height=detail===1024?1200:800;const vb=new DOMParser().parseFromString(art[name],'image/svg+xml').documentElement.getAttribute('viewBox')?.trim().split(/[ ,]+/).map(Number);src.width=Math.round(src.height*(vb&&vb[2]>0&&vb[3]>0?vb[2]/vb[3]:im.naturalWidth/im.naturalHeight));const s=src.getContext('2d',{willReadFrequently:true});s.drawImage(im,0,0,src.width,src.height);const img=s.getImageData(0,0,src.width,src.height);let minX=src.width,minY=src.height,maxX=0,maxY=0;for(let y=0;y<src.height;y++)for(let x=0;x<src.width;x++){let i=(y*src.width+x)*4;if(img.data[i+3]>15&&(img.data[i]<245||img.data[i+1]<245||img.data[i+2]<245)){minX=Math.min(x,minX);minY=Math.min(y,minY);maxX=Math.max(x,maxX);maxY=Math.max(y,maxY)}}
@@ -311,6 +326,6 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden)return;if((r
 
 labels(q>0?0:exp);lightHero();renderer.render(scene,cam);stage.dataset.renderedProgress=String(Math.round(p*1000));stage.dataset.visibleDecor=others.map((o,i)=>o.root.visible?i:null).filter(i=>i!==null).join(',');stage.dataset.motion=JSON.stringify({p,exp,scale:hero.root.scale.x,y:hero.root.position.y,decor:others.map(o=>o.root.visible?o.root.scale.x:0)});}
 renderer.render(scene,cam);
-status.textContent='';document.documentElement.dataset.renderer='webgl';document.documentElement.dataset.build='material-13-local-cavity-shadows';sync();requestAnimationFrame(frame);
+status.textContent='';document.documentElement.dataset.renderer='webgl';document.documentElement.dataset.build='material-14-diagonal-set-light';sync();requestAnimationFrame(frame);
 }catch(e){console.error(e);document.documentElement.dataset.renderer='fallback';status.textContent='3D unavailable on this browser. Artwork preview shown.';$('fallback').style.opacity=1;view.style.display='none'}
 </script></body></html>
