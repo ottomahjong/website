@@ -29,8 +29,8 @@ jobs:
           const browser = await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox']});
           const results=[];
           try{
-            for (const [name,width,height] of [['desktop',1440,900],['mobile',390,844]]) {
-              const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:name==='mobile',hasTouch:name==='mobile'});
+            for (const [name,width,height] of [['mobile',390,844],['compact',360,640],['desktop',1440,900]]) {
+              const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:name!=='desktop',hasTouch:name!=='desktop'});
               const errors=[];page.on('pageerror',e=>errors.push(e.message));
               await page.route('https://cdn.jsdelivr.net/npm/**',async route=>{
                 const path=new URL(route.request().url()).pathname;
@@ -41,26 +41,28 @@ jobs:
               await page.goto('http://127.0.0.1:8000/vignette-v2/',{waitUntil:'domcontentloaded'});
               await page.waitForFunction(()=>document.documentElement.dataset.renderer,null,{timeout:60000});
               const renderer=await page.locator('html').getAttribute('data-renderer');
+              const frames=[];
+              const seek=async p=>{await page.locator('#progress').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},p);await page.waitForFunction(v=>Math.abs(Number(document.getElementById('stage').dataset.renderedProgress)-v)<5,p,{timeout:45000});};
               for(const p of [0,250,500,750,1000]){
-                await page.locator('#progress').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));},p);
-                await page.waitForTimeout(500);
+                await seek(p);
+                frames.push({p,decor:await page.locator('#stage').getAttribute('data-visible-decor')});
                 await page.screenshot({path:'qa/'+name+'-'+p+'.png'});
               }
-              await page.locator('#progress').evaluate(el=>{el.value=500;el.dispatchEvent(new Event('input',{bubbles:true}));});
-              await page.waitForTimeout(350);
+              await seek(500);
               const labels=await page.locator('#labels text').count();
+              if(name!=='desktop')await page.locator('#tools').click();
               await page.locator('#flip').click();
               await page.waitForTimeout(500);
               await page.screenshot({path:'qa/'+name+'-flip.png'});
               await page.locator('#reset').click();
-              await page.waitForTimeout(350);
+              await page.waitForFunction(()=>Number(document.getElementById('stage').dataset.renderedProgress)<5,null,{timeout:45000});
               const reset=await page.locator('#progress').inputValue();
               const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
-              results.push({name,renderer,labels,reset,overflow,errors});
+              results.push({name,renderer,labels,reset,overflow,errors,frames});
               await page.close();
             }
           }finally{await browser.close();await fs.writeFile('qa/results.json',JSON.stringify(results,null,2));}
-          if(results.length!==2||results.some(r=>r.renderer!=='webgl'||r.labels!==6||r.reset!=='0'||r.overflow||r.errors.length))process.exitCode=1;
+          if(results.length!==3||results.some(r=>r.renderer!=='webgl'||r.labels!==6||r.reset!=='0'||r.overflow||r.errors.length||(r.name!=='desktop'&&r.frames.some(f=>f.decor?.split(',').includes('0')||f.decor?.split(',').includes('2')))))process.exitCode=1;
           JS
       - name: Save visual evidence
         if: always()
